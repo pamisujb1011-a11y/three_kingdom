@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>동아시아 대전략 : 641 패권전쟁 (v21)</title>
+<style>
+  :root{--bg:#090b0e;--panel:#161310;--card:#211b15;--border:#8d6c3f;--dim:#3c3123;--paper:#f3e8d2;--muted:#b5a387;--gold:#e4bd4f;--tang:#e08a3c;--goguryeo:#42a87b;--baekje:#d14949;--silla:#4c8fd1;--wa:#9c72d4;--xiongnu:#c9a96e;--tubo:#d46b9c;--mohe:#78c2ad;--xixia:#d9b382;--kanto:#b886e8;--hokkaido:#7ec4e8;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--paper);min-height:100vh;padding:8px;font-size:13px;}
+  .wrap{max-width:1560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;}
+  .hud{background:linear-gradient(180deg,#272018,#14110d);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+  .brand h1{font-size:1.05rem;color:var(--gold);} .brand small{color:var(--muted);font-size:0.72rem;}
+  .res-row{display:flex;flex-wrap:wrap;gap:5px;}
+  .res{background:#100e0b;border:1px solid var(--dim);border-radius:6px;padding:4px 8px;min-width:72px;text-align:center;}
+  .res .k{font-size:0.64rem;color:var(--muted);} .res .v{font-size:0.88rem;font-weight:700;color:var(--gold);}
+  .pill{background:#2e2217;border:1px solid var(--gold);color:var(--gold);padding:5px 9px;border-radius:6px;font-weight:700;font-size:0.76rem;}
+  .btn-mini{background:#3b2d1d;border:1px solid var(--gold);color:var(--gold);padding:5px 9px;border-radius:6px;font-size:0.74rem;font-weight:700;cursor:pointer;}
+  .btn-mini:disabled{opacity:0.38;cursor:not-allowed;}
+
+  .main{display:grid;grid-template-columns:1.52fr 1fr;gap:8px;}
+  @media(max-width:1100px){.main{grid-template-columns:1fr;}}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:7px;}
+  .ptitle{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.85rem;color:var(--gold);border-bottom:1px solid var(--dim);padding-bottom:4px;}
+
+  .cal-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#120f0c;border:1px solid var(--dim);border-radius:6px;padding:5px 8px;font-size:0.72rem;color:var(--muted);}
+  .cal-bar label{display:flex;align-items:center;gap:4px;}
+  .cal-bar input[type=range]{width:80px;}
+
+  .map-wrap{position:relative;border:1px solid var(--dim);border-radius:6px;overflow:hidden;background:#09131d;}
+  canvas#mapCanvas{width:100%;height:485px;display:block;touch-action:none;cursor:grab;}
+  canvas#mapCanvas:active{cursor:grabbing;}
+  @media(max-width:768px){canvas#mapCanvas{height:330px;}}
+  .map-ctrl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;}
+  .map-ctrl button{width:32px;height:32px;border-radius:6px;border:1px solid var(--border);background:rgba(18,15,12,0.92);color:var(--gold);font-weight:700;cursor:pointer;}
+
+  .nations{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:5px;}
+  .ncard{background:var(--card);border:1px solid var(--dim);border-radius:6px;padding:6px;font-size:0.7rem;cursor:pointer;transition:0.15s;position:relative;}
+  .ncard:hover{border-color:var(--border);}
+  .ncard.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#2b2218;}
+  .ncard.dead{opacity:0.38;filter:grayscale(1);border-color:#2a241e;}
+  .ncard .top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:2px;}
+  .tag{display:inline-block;font-size:0.59rem;padding:1px 4px;border-radius:4px;margin-top:2px;margin-right:2px;font-weight:700;}
+  .tag-me{background:#5c4518;color:#ffe69b;}
+  .tag-tribe{background:#2d3748;color:#cbd5e1;}
+  .tag-ally{background:#1d4c38;color:#8be6bc;}
+  .tag-war{background:#6e1d1d;color:#ffb4b4;}
+  .tag-dead{background:#3a1919;color:#ff8f8f;}
+  .tag-lock{background:#4f3518;color:#f3c382;}
+  .tag-unlock{background:#7c1f1f;color:#ffb4b4;animation:blink 1.1s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.55;}}
+
+  .intel-banner{background:linear-gradient(135deg,#1e1812,#120f0c);border:1px solid var(--gold);border-radius:7px;padding:9px 11px;display:none;flex-direction:column;gap:7px;}
+  .intel-banner.open{display:flex;}
+  .intel-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--dim);padding-bottom:5px;gap:6px;flex-wrap:wrap;}
+  .intel-head .title{font-size:0.88rem;font-weight:700;}
+  .intel-head button{background:none;border:1px solid var(--dim);color:var(--muted);padding:2px 7px;border-radius:4px;cursor:pointer;font-size:0.72rem;}
+  .intel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;}
+  .istat{background:#0e0c09;border:1px solid var(--dim);border-radius:5px;padding:5px 7px;}
+  .istat .k{font-size:0.63rem;color:var(--muted);}
+  .istat .v{font-size:0.82rem;font-weight:700;color:var(--paper);margin-top:1px;}
+  .intel-actions{display:flex;flex-wrap:wrap;gap:6px;border-top:1px dashed var(--dim);padding-top:6px;}
+
+  .sel-box{background:#120f0c;border:1px solid var(--dim);border-radius:6px;padding:7px 9px;font-size:0.75rem;display:flex;flex-direction:column;gap:4px;}
+  .btags{display:flex;flex-wrap:wrap;gap:4px;}
+  .btag{font-size:0.65rem;padding:1px 6px;border-radius:4px;background:#2b231a;border:1px solid var(--border);color:var(--gold);}
+
+  .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
+  .tab{background:#221b14;border:1px solid var(--dim);color:var(--muted);padding:7px 2px;border-radius:5px;font-weight:700;cursor:pointer;font-size:0.72rem;}
+  .tab.active{border-color:var(--gold);color:var(--gold);background:#3b2c1d;}
+  .subbox{background:#120f0c;border:1px solid var(--dim);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:0.75rem;}
+  .subbox select,.subbox input[type=text]{background:#1e1812;border:1px solid var(--border);color:var(--paper);padding:5px 7px;border-radius:5px;font-size:0.75rem;}
+  .sub-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+  .reply-box{background:#1b150f;border-left:3px solid var(--gold);padding:6px 8px;border-radius:4px;font-size:0.74rem;line-height:1.4;color:#f3e8d2;}
+
+  .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;max-height:260px;overflow-y:auto;padding-right:2px;}
+  .act{background:linear-gradient(180deg,#292017,#1a1510);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--paper);text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
+  .act.danger{border-color:#9e3c3c;}
+  .act.wonder{border-color:#e4bd4f;background:linear-gradient(180deg,#382a16,#1f170d);}
+  .act.finance{border-color:#4b9e78;background:linear-gradient(180deg,#1b2c22,#111a14);}
+  .act:disabled{opacity:0.38;cursor:not-allowed;}
+  .act strong{color:var(--gold);font-size:0.8rem;} .act span{font-size:0.69rem;color:var(--muted);line-height:1.3;} .act em{font-style:normal;font-size:0.67rem;color:#9ec8eb;}
+
+  .row-btns{display:flex;gap:6px;}
+  .btn-go{flex:1;background:linear-gradient(180deg,#916525,#5d3e14);border:1px solid var(--gold);color:#fff6dc;font-weight:700;padding:10px;border-radius:6px;cursor:pointer;font-size:0.86rem;}
+  .btn-sub{background:#221b14;border:1px solid var(--dim);color:var(--muted);padding:10px 12px;border-radius:6px;cursor:pointer;}
+  .log{max-height:150px;overflow-y:auto;background:#100d0a;border:1px solid var(--dim);border-radius:6px;padding:6px 8px;font-size:0.74rem;}
+  .log div{padding:2px 0;border-bottom:1px dashed #251d16;}
+  .log .t{color:var(--gold);font-weight:700;margin-right:4px;} .log .g{color:#7ad4a6;} .log .w{color:#f28686;} .log .m{color:#c9b2ff;}
+
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.84);display:none;align-items:center;justify-content:center;padding:14px;z-index:100;}
+  .backdrop.open{display:flex;}
+  .modal{max-width:640px;width:100%;max-height:90vh;overflow-y:auto;background:#201913;border:2px solid var(--gold);border-radius:8px;padding:16px;}
+  .modal h3{color:var(--gold);margin-bottom:8px;}
+  .modal .sec-t{color:#ffe69b;font-size:0.84rem;font-weight:700;margin:10px 0 6px;border-bottom:1px solid var(--dim);padding-bottom:3px;}
+  .modal p{margin-bottom:8px;font-size:0.8rem;white-space:pre-line;color:var(--muted);line-height:1.45;}
+  .modal .m-opts{display:flex;flex-direction:column;gap:6px;}
+  .modal button{width:100%;padding:9px;border-radius:6px;border:1px solid var(--border);background:#31251b;color:var(--paper);cursor:pointer;font-weight:700;text-align:center;}
+  .modal button:hover{border-color:var(--gold);background:#423123;}
+  .pick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-bottom:6px;}
+  .pick-btn{background:#282018;border:1px solid var(--border);border-radius:7px;padding:9px;text-align:left !important;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:0.15s;}
+  .pick-btn:hover{border-color:var(--gold);background:#36291d;}
+  .pick-btn .pn{font-size:0.88rem;font-weight:700;}
+  .pick-btn .pd{font-size:0.68rem;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud">
+    <div class="brand">
+      <h1 id="gameTitle">동아시아 대전략 : 641 패권전쟁 (v21)</h1>
+      <small>부족국가 전용 조공·약탈·종주국 참전 · 종주국 물자동원 · 부족 부흥불가</small>
+    </div>
+    <div class="res-row">
+      <div class="res"><div class="k">금</div><div class="v" id="rGold">0</div></div>
+      <div class="res"><div class="k">총인구</div><div class="v" id="rPop">0</div></div>
+      <div class="res"><div class="k">육/공성</div><div class="v" id="rArmy">0</div></div>
+      <div class="res"><div class="k">해/상륙</div><div class="v" id="rNavy">0</div></div>
+      <div class="res"><div class="k">유지비/턴</div><div class="v" id="rUpkeep" style="color:#f28b8b;">0</div></div>
+      <div class="res"><div class="k">외교/문화</div><div class="v" id="rDipCul" style="font-size:0.8rem;">0/0</div></div>
+      <div class="res"><div class="k">충/귀/민</div><div class="v" id="rMood" style="font-size:0.76rem;">0/0/0</div></div>
+      <div class="res"><div class="k">AP</div><div class="v" id="rAp">3/3</div></div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <label class="btn-mini">위성 지도 불러오기<input type="file" id="mapFile" accept="image/*" hidden></label>
+      <div class="pill" id="datePill">641년 봄</div>
+      <div class="pill" id="seasonBuffPill" style="border-color:#64d2b4;color:#8be6bc;">봄: 인구+30%</div>
+      <div class="pill" id="tangPill" style="border-color:#e08a3c;color:#f5bd82;">신라함락 0/3</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="ptitle">
+        <span id="mapStatus">위성 지도 대기 중 — [위성 지도 불러오기]로 선택</span>
+        <span id="incSummary" style="color:#9ec8eb;font-size:0.74rem;">수급: -</span>
+      </div>
+      <div class="cal-bar">
+        <label>점 X <input type="range" id="calX" min="-300" max="300" value="0"><span id="calXV">0</span></label>
+        <label>점 Y <input type="range" id="calY" min="-200" max="200" value="0"><span id="calYV">0</span></label>
+        <label>배율 <input type="range" id="calS" min="60" max="140" value="100"><span id="calSV">100%</span></label>
+        <button class="btn-mini" id="calReset">정렬 초기화</button>
+      </div>
+      <div class="map-wrap">
+        <canvas id="mapCanvas" width="1280" height="720"></canvas>
+        <div class="map-ctrl">
+          <button id="zoomIn">+</button><button id="zoomOut">-</button><button id="zoomReset">↺</button>
+        </div>
+      </div>
+      <div class="nations" id="nationsBox"></div>
+      <div class="intel-banner" id="intelBanner"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><span>선택 거점 & 시설·루트</span><span id="wonderBadge" style="font-size:0.71rem;color:#ffe69b;"></span></div>
+      <div class="sel-box" id="selBox"></div>
+      <div class="tabs">
+        <button class="tab active" data-t="city">성·인구</button>
+        <button class="tab" data-t="mil">군사·명장</button>
+        <button class="tab" data-t="mega">국책·모략</button>
+        <button class="tab" data-t="trade">교역·금융</button>
+        <button class="tab" data-t="ally">외교·서신</button>
+        <button class="tab" data-t="court">조정·문화</button>
+      </div>
+      <div id="tabExtra"></div>
+      <div class="actions" id="actionsBox"></div>
+      <div class="row-btns">
+        <button class="btn-go" id="endTurnBtn">턴 종료 (종주국·조공·AI·전쟁)</button>
+        <button class="btn-sub" id="resetBtn">국가 변경</button>
+      </div>
+      <div class="ptitle"><span>연대기 & 외교 서신 기록</span></div>
+      <div class="log" id="logBox"></div>
+    </div>
+  </div>
+</div>
+
+<div class="backdrop" id="modal">
+  <div class="modal">
+    <h3 id="mTitle"></h3><p id="mBody"></p><div class="m-opts" id="mBtns"></div>
+  </div>
+</div>
+
+<div class="backdrop open" id="selectModal">
+  <div class="modal">
+    <h3>641년 동아시아 대전략 (v21) — 플레이할 세력을 선택하세요</h3>
+    <div class="sec-t">① 일반국가 (7대 열강 — 동맹·정복·부흥운동·조공국 물자동원 가능)</div>
+    <div class="pick-grid" id="majorGrid"></div>
+    <div class="sec-t">② 부족국가 (4개 세력 — 독자전쟁 불가 · 약탈 · 조공/종주국 · 부흥운동 불가)</div>
+    <p>• 부족국가는 조공을 바쳐 종주국을 섬기며, 최종 승리국의 조공국으로 남으면 승리합니다.<br>• 평시엔 인접 도시 [약탈]만 가능하며, 종주국이 전쟁 중인 적국에 한해 일반 공격·정복이 열립니다.</p>
+    <div class="pick-grid" id="tribeGrid"></div>
+  </div>
+</div>
+
+<script>
+const SEASONS=["봄","여름","가을","겨울"];
+const SEASON_INFO=["봄: 인구성장 +30%","여름: 태풍(해상 -10%)","가을: 풍년(세수 +15%)","겨울: 혹한(육로 -10%)"];
+const N_ORDER=["baekje","tang","goguryeo","silla","wa","xiongnu","tubo","mohe","xixia","kanto","hokkaido"];
+const IS_TRIBE={mohe:true,xixia:true,kanto:true,hokkaido:true};
+const INIT_SUZERAIN={mohe:"goguryeo",xixia:"xiongnu",kanto:"wa",hokkaido:null};
+
+const N_NAME={baekje:"백제",tang:"당나라",goguryeo:"고구려",silla:"신라",wa:"왜",xiongnu:"흉노",tubo:"토번",mohe:"말갈족",xixia:"서하",kanto:"관동동맹",hokkaido:"홋카이도"};
+const N_LEADER={baekje:"의자왕",tang:"당 태종 이세민",goguryeo:"연개소문",silla:"김춘추",wa:"고교쿠 천황",xiongnu:"북방 선우",tubo:"송첸감포",mohe:"말갈 대추장",xixia:"서하 족장",kanto:"관동 호족장",hokkaido:"에조 대장"};
+const N_TONE={
+  baekje:"백제의 기상을 지닌 자로서",tang:"천자의 위엄으로 고하노니",goguryeo:"요동의 철갑을 두른 자로서 말하노니",
+  silla:"삼한 통일의 대업을 꿈꾸는 자로서",wa:"해동 열도의 주인으로서 답하노니",xiongnu:"초원의 매와 같이 말하노니",
+  tubo:"설산 고원의 패자로서 전하노니",mohe:"흑수·백산의 전사로서 고하노니",xixia:"하서 사막의 주인으로서 말하노니",
+  kanto:"관동 무사단의 이름으로 전하노니",hokkaido:"북해의 바람을 타고 말하노니"
+};
+const N_CAP={baekje:"sabi",tang:"changan",goguryeo:"pyongyang",silla:"geumseong",wa:"osaka",xiongnu:"seonujeong",tubo:"lhasa",mohe:"baeksan",xixia:"heunggyeong",kanto:"edo",hokkaido:"sapporo"};
+const N_PROJECTS={
+  baekje:  {p1:"미륵사지 건립", p2:"백강 대선단 기지", p3:"대백제왕도 건설"},
+  silla:   {p1:"황룡사 9층 목탑", p2:"당항성 대선단", p3:"서라벌 대왕도"},
+  goguryeo:{p1:"안학궁·대사찰", p2:"패수 대선단 기지", p3:"대고구려 천리장성"},
+  tang:    {p1:"대안탑 건립", p2:"산둥 원정함대", p3:"장안 대명궁"},
+  wa:      {p1:"호류지(법륭사)", p2:"세토내해 대선단", p3:"야마토 대왕도"},
+  xiongnu: {p1:"선우 대제단", p2:"북방 초원 대상단", p3:"대선우정 확장"},
+  tubo:    {p1:"조캉 사원", p2:"차마고도 교역망", p3:"포탈라궁 건설"},
+  mohe:    {p1:"백산 대제단", p2:"흑수 모피 교역망", p3:"말갈 대부족연맹"},
+  xixia:   {p1:"서하 대불탑", p2:"하서 실크로드", p3:"흥경 대성채"},
+  kanto:   {p1:"관동 대신사", p2:"에도만 수군기지", p3:"관동 대막부"},
+  hokkaido:{p1:"북해 대토템", p2:"오호츠크 선단", p3:"에조 대연맹"}
+};
+const N_GENERALS={
+  baekje:  [{id:"gyebaek",name:"계백 장군",role:"결사대 지휘 (공격 +15%, 수비 +15%)",cost:700,atk:0.15,def:0.15,dip:0},{id:"seongchung",name:"좌평 성충",role:"국정·외교 책사 (외교 +12, 유지비 -10%)",cost:650,atk:0,def:0.05,dip:12,upkeepCut:0.10}],
+  silla:   [{id:"yushin",name:"김유신",role:"화랑 총사령관 (공격 +18%, 수비 +12%)",cost:750,atk:0.18,def:0.12,dip:0},{id:"alcheon",name:"알천",role:"왕경 수호장 (수비 +20%, 충성 +10)",cost:650,atk:0.05,def:0.20,dip:5}],
+  goguryeo:[{id:"manchun",name:"양만춘",role:"안시성 성주 (수비 +25%, 공성 +10%)",cost:750,atk:0.10,def:0.25,dip:0},{id:"yeonsaeng",name:"연남생",role:"요동 기병대장 (공격 +16%, 유지비 -8%)",cost:680,atk:0.16,def:0.05,dip:0,upkeepCut:0.08}],
+  tang:    [{id:"sojeongbang",name:"소정방",role:"원정 총관 (공격 +18%, 해상 +12%)",cost:800,atk:0.18,def:0.08,dip:0},{id:"ijeok",name:"이적",role:"대당 명장 (공격 +14%, 수비 +14%)",cost:750,atk:0.14,def:0.14,dip:6}],
+  wa:      [{id:"hirafu",name:"아베노 히라후",role:"수군 대장 (해상/상륙 +22%)",cost:700,atk:0.16,def:0.10,dip:0},{id:"kamatari",name:"나카토미노 가마타리",role:"다이카 개신 책사 (외교 +15, 유지비 -12%)",cost:680,atk:0,def:0.05,dip:15,upkeepCut:0.12}],
+  xiongnu: [{id:"chanyu_g",name:"좌현왕 기병장",role:"초원 돌격대 (공격 +20%)",cost:700,atk:0.20,def:0.08,dip:0},{id:"steppe_s",name:"막북 참모",role:"초원 외교관 (외교 +12, 유지비 -10%)",cost:620,atk:0.05,def:0.05,dip:12,upkeepCut:0.10}],
+  tubo:    [{id:"gartong",name:"가르 통첸",role:"토번 대재상 (외교 +15, 공격 +12%)",cost:720,atk:0.12,def:0.12,dip:15},{id:"tibet_g",name:"고원 철갑장",role:"고원 수비대 (수비 +22%)",cost:660,atk:0.08,def:0.22,dip:0}],
+  mohe:    [{id:"mohe_g",name:"흑수 맹장",role:"삼림 기습대 (공격 +16%, 수비 +12%)",cost:600,atk:0.16,def:0.12,dip:0}],
+  xixia:   [{id:"xixia_g",name:"하서 철기장",role:"사막 철기병 (공격 +15%, 수비 +15%)",cost:600,atk:0.15,def:0.15,dip:0}],
+  kanto:   [{id:"kanto_g",name:"관동 무사장",role:"동국 무사단 (공격 +16%, 수비 +14%)",cost:600,atk:0.16,def:0.14,dip:0}],
+  hokkaido:[{id:"hokk_g",name:"에조 수렵장",role:"북방 수비대 (수비 +20%, 유지비 -10%)",cost:580,atk:0.10,def:0.20,dip:0,upkeepCut:0.10}]
+};
+const N_DESC={
+  baekje:"서남부 7성 · 고구려·왜 동맹",
+  tang:"중원 22성 · 피격시 반격",
+  goguryeo:"요동·평양 10성 · 말갈 종주국",
+  silla:"동남부 8성 · 당나라 동맹",
+  wa:"열도 2성 · 관동동맹 종주국",
+  xiongnu:"북방 7성 · 서하 종주국",
+  tubo:"서역 7성 · 고원 강국",
+  mohe:"고구려 동쪽 2성 · 초기 종주국: 고구려",
+  xixia:"흉노·토번 사이 2성 · 초기 종주국: 흉노",
+  kanto:"혼슈 동부 2성 · 초기 종주국: 왜",
+  hokkaido:"북해 2성 · 초기 종주국 없음"
+};
+const N_COL={baekje:"#d14949",tang:"#e08a3c",goguryeo:"#42a87b",silla:"#4c8fd1",wa:"#9c72d4",xiongnu:"#c9a96e",tubo:"#d46b9c",mohe:"#78c2ad",xixia:"#d9b382",kanto:"#b886e8",hokkaido:"#7ec4e8"};
+const AI_MULT={baekje:1.15,tang:1.48,goguryeo:1.25,silla:1.34,wa:1.16,xiongnu:1.28,tubo:1.26,mohe:1.12,xixia:1.12,kanto:1.12,hokkaido:1.10};
+
+const FORTS_SEED=[
+  ["dunhuang","둔황",0.14,0.40,"tang",86,16,38000,0],["lanzhou","난주",0.28,0.52,"tang",90,18,48000,0],
+  ["changan","장안",0.38,0.60,"tang",125,30,110000,0],["xian","시안",0.365,0.625,"tang",105,24,78000,0],
+  ["luoyang","낙양",0.45,0.58,"tang",115,28,98000,0],["taiyuan","태원",0.44,0.47,"tang",96,21,62000,0],
+  ["beijing","북경",0.495,0.415,"tang",105,24,76000,0],["tianjin","천진",0.515,0.445,"tang",96,21,62000,1],
+  ["youseo","요서-영주",0.555,0.385,"tang",95,20,54000,1],["yunzhou","윤주",0.525,0.545,"tang",92,19,56000,1],
+  ["qingzhou","청주(당)",0.55,0.555,"tang",94,20,55000,0],["shandong","산둥",0.585,0.55,"tang",100,24,69000,1],
+  ["xuzhou","서주",0.515,0.625,"tang",95,20,64000,0],["chengdu","성도",0.27,0.73,"tang",98,20,71000,0],
+  ["jingzhou","형주",0.41,0.72,"tang",96,21,64000,0],["wuchang","무창",0.46,0.72,"tang",102,23,74000,0],
+  ["changsha","장사",0.45,0.80,"tang",92,19,57000,0],["guilin","계림",0.40,0.88,"tang",90,18,52000,0],
+  ["nanning","남녕",0.37,0.945,"tang",88,17,46000,0],["guangzhou","광주",0.46,0.94,"tang",108,28,82000,1],
+  ["quanzhou","천주",0.545,0.90,"tang",92,20,58000,1],["fuzhou","복주",0.565,0.845,"tang",90,19,54000,1],
+  ["altai","알타이",0.13,0.16,"xiongnu",84,15,30000,0],["makbuk","막북",0.23,0.20,"xiongnu",88,16,35000,0],
+  ["gobi","고비초원",0.30,0.28,"xiongnu",86,15,32000,0],["seonujeong","선우정",0.37,0.22,"xiongnu",100,20,48000,0],
+  ["ordos","오르도스",0.36,0.36,"xiongnu",88,16,36000,0],["eumsan","음산",0.42,0.33,"xiongnu",90,17,39000,0],
+  ["heungryeong","흥안령",0.52,0.22,"xiongnu",86,15,33000,0],
+  ["aksai","아크사이",0.05,0.52,"tubo",84,14,28000,0],["toyokhon","토욕혼",0.11,0.58,"tubo",86,15,32000,0],
+  ["cheonghae","청해",0.18,0.53,"tubo",90,17,37000,0],["shigatse","시가체",0.05,0.81,"tubo",86,15,33000,0],
+  ["lhasa","라싸",0.09,0.73,"tubo",104,21,50000,0],["kham","캄",0.16,0.77,"tubo",88,16,35000,0],
+  ["songju","송주",0.21,0.66,"tubo",90,17,36000,0],
+  ["heunggyeong","흥경부",0.26,0.41,"xixia",90,17,36000,0],["haseo","하서회랑",0.20,0.44,"xixia",84,15,29000,0],
+  ["bisa","비사성",0.585,0.455,"goguryeo",86,14,28000,1],["geonan","건안성",0.60,0.415,"goguryeo",88,15,34000,1],
+  ["ansi","안시성",0.615,0.39,"goguryeo",98,17,38000,0],["liaodong","요동성",0.62,0.36,"goguryeo",94,17,40000,1],
+  ["yodong_n","북요동",0.635,0.315,"goguryeo",84,13,25000,0],["sinseong","신성",0.64,0.35,"goguryeo",88,15,31000,0],
+  ["ogol","오골성",0.645,0.41,"goguryeo",84,14,29000,0],["gungnae","국내성",0.68,0.36,"goguryeo",95,16,36000,0],
+  ["pyongyang","평양성",0.670,0.472,"goguryeo",105,21,58000,1],["paesu","패수성",0.676,0.504,"goguryeo",86,14,27000,0],
+  ["baeksan","백산말갈",0.745,0.335,"mohe",88,15,31000,0],["heuksu","흑수말갈",0.78,0.24,"mohe",84,14,27000,1],
+  ["ungjin","웅진성",0.682,0.562,"baekje",90,17,34000,0],["sabi","사비성",0.674,0.596,"baekje",105,22,52000,1],
+  ["iksan","익산",0.686,0.618,"baekje",80,15,30000,0],["namwon","남원",0.702,0.642,"baekje",78,14,26000,0],
+  ["naju","나주성",0.674,0.654,"baekje",82,16,29000,1],["namhae","남해군",0.702,0.674,"baekje",76,14,22000,1],
+  ["tamna","탐라성",0.686,0.722,"baekje",70,12,15000,1],
+  ["danghang","당항성",0.682,0.530,"silla",84,15,28000,1],["jukryeong","죽령이북영토",0.722,0.532,"silla",82,14,24000,0],
+  ["jecheon","제천성",0.710,0.558,"silla",80,14,23000,0],["gwansan","관산성",0.706,0.588,"silla",84,15,27000,0],
+  ["dalgubeol","달구벌성",0.730,0.606,"silla",86,16,35000,0],["daeya","대야성",0.716,0.626,"silla",86,15,29000,0],
+  ["geumseong","금성",0.750,0.610,"silla",104,24,58000,1],["geumgwan","금관가야성",0.732,0.654,"silla",82,15,26000,1],
+  ["osaka","오사카",0.835,0.665,"wa",94,20,50000,1],["kyoto","교토",0.865,0.635,"wa",92,20,46000,0],
+  ["edo","에도",0.925,0.60,"kanto",92,18,42000,1],["shinano","시나노",0.905,0.55,"kanto",84,15,30000,0],
+  ["hakodate","하코다테",0.955,0.455,"hokkaido",84,15,26000,1],["sapporo","삿포로",0.968,0.39,"hokkaido",88,16,30000,1]
+];
+
+const ROUTES=[
+  ["dunhuang","lanzhou","land"],["lanzhou","changan","land"],["lanzhou","chengdu","land"],["changan","xian","land"],["changan","luoyang","land"],
+  ["changan","taiyuan","land"],["taiyuan","beijing","land"],["beijing","luoyang","land"],["beijing","tianjin","land"],["tianjin","youseo","land"],
+  ["xian","chengdu","land"],["chengdu","jingzhou","land"],["jingzhou","wuchang","land"],["jingzhou","changsha","land"],["changsha","guilin","land"],
+  ["guilin","nanning","land"],["nanning","guangzhou","land"],["guangzhou","quanzhou","land"],["quanzhou","fuzhou","land"],["fuzhou","wuchang","land"],
+  ["luoyang","shandong","land"],["luoyang","xuzhou","land"],["shandong","xuzhou","land"],["shandong","qingzhou","land"],["qingzhou","yunzhou","land"],
+  ["altai","makbuk","land"],["makbuk","gobi","land"],["makbuk","seonujeong","land"],["gobi","seonujeong","land"],["gobi","ordos","land"],
+  ["seonujeong","eumsan","land"],["seonujeong","heungryeong","land"],["ordos","eumsan","land"],["ordos","taiyuan","land"],
+  ["eumsan","taiyuan","land"],["eumsan","beijing","land"],["heungryeong","youseo","land"],["heungryeong","yodong_n","land"],
+  ["haseo","heunggyeong","land"],["haseo","dunhuang","land"],["haseo","cheonghae","land"],["heunggyeong","gobi","land"],["heunggyeong","ordos","land"],["heunggyeong","lanzhou","land"],
+  ["aksai","toyokhon","land"],["toyokhon","cheonghae","land"],["toyokhon","lhasa","land"],["shigatse","lhasa","land"],["lhasa","kham","land"],
+  ["lhasa","songju","land"],["kham","songju","land"],["cheonghae","songju","land"],["cheonghae","lanzhou","land"],["songju","lanzhou","land"],["songju","chengdu","land"],
+  ["youseo","liaodong","river_liao"],["liaodong","geonan","land"],["liaodong","ansi","land"],["liaodong","yodong_n","land"],["yodong_n","gungnae","land"],
+  ["ansi","sinseong","land"],["ansi","ogol","land"],["ogol","gungnae","land"],["sinseong","pyongyang","land"],["bisa","pyongyang","river_liao"],
+  ["geonan","bisa","land"],["pyongyang","paesu","land"],["paesu","danghang","land"],["pyongyang","jukryeong","land"],
+  ["gungnae","baeksan","land"],["baeksan","heuksu","land"],["baeksan","jukryeong","land"],["heuksu","yodong_n","land"],
+  ["shandong","danghang","sea_yellow"],["shandong","sabi","sea_yellow"],["fuzhou","naju","sea_yellow"],
+  ["ungjin","sabi","land"],["sabi","iksan","land"],["iksan","namwon","land"],["sabi","naju","land"],["naju","namhae","land"],["namwon","namhae","land"],["naju","tamna","sea_yellow"],
+  ["ungjin","danghang","land"],["ungjin","jecheon","land"],["ungjin","gwansan","land"],["sabi","gwansan","land"],["namwon","daeya","land"],["namhae","geumgwan","land"],
+  ["danghang","jukryeong","land"],["danghang","jecheon","land"],["jukryeong","geumseong","land"],["jecheon","gwansan","land"],["gwansan","dalgubeol","land"],
+  ["gwansan","daeya","land"],["dalgubeol","geumseong","land"],["daeya","dalgubeol","land"],["daeya","geumgwan","land"],["geumseong","geumgwan","land"],
+  ["geumgwan","osaka","strait_korea"],["namhae","osaka","strait_korea"],["tamna","osaka","strait_korea"],
+  ["osaka","kyoto","land"],["kyoto","edo","land"],["kyoto","shinano","land"],["edo","shinano","land"],
+  ["shinano","hakodate","strait_korea"],["edo","hakodate","strait_korea"],["hakodate","sapporo","land"]
+];
+const TERRAIN_PENALTY={land:1.0,river_liao:0.78,sea_yellow:0.72,strait_korea:0.68};
+
+let bgImg=new Image(), bgLoaded=false;
+let cal={ox:0,oy:0,scale:1};
+
+function openMapDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open("baekje_map_db_v18",1);
+    req.onupgradeneeded=()=>req.result.createObjectStore("maps");
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function saveMapBlob(blob){try{const db=await openMapDB();db.transaction("maps","readwrite").objectStore("maps").put(blob,"sat_map");}catch(_){}}
+async function loadSavedMap(){
+  try{
+    const db=await openMapDB();
+    const req=db.transaction("maps","readonly").objectStore("maps").get("sat_map");
+    req.onsuccess=()=>{if(req.result){bgImg=new Image();bgImg.onload=()=>{bgLoaded=true;document.getElementById("mapStatus").textContent="위성 지도 적용됨 (저장됨)";renderMap();};bgImg.src=URL.createObjectURL(req.result);}};
+  }catch(_){}
+}
+function fortPos(f){const cx=640,cy=360;return {x:(f.nx*1280-cx)*cal.scale+cx+cal.ox,y:(f.ny*720-cy)*cal.scale+cy+cal.oy};}
+
+function initTrust(){
+  const t={};
+  N_ORDER.forEach(a=>{t[a]={};N_ORDER.forEach(b=>{t[a][b]=(a===b?100:50);});});
+  const set=(a,b,v)=>{t[a][b]=v;t[b][a]=v;};
+  set("baekje","goguryeo",76); set("baekje","wa",78); set("goguryeo","wa",72);
+  set("tang","silla",78);
+  set("mohe","goguryeo",82); set("xixia","xiongnu",82); set("kanto","wa",82);
+  set("baekje","silla",25); set("goguryeo","tang",22); set("goguryeo","silla",32);
+  set("tang","xiongnu",24); set("tang","tubo",28);
+  return t;
+}
+
+function createState(playerNation="baekje"){
+  const forts=FORTS_SEED.map(([id,name,nx,ny,owner,def,goldY,pop,coastal])=>({
+    id,name,nx,ny,owner,origOwner:owner,def,maxDef:def,goldY,pop,coastal:!!coastal,
+    bld:{port:false,market:false,wall:false,barracks:false,farm:false}
+  }));
+  const mkN=(gold,army,siege,navy,landing,dip,cul,loy,allyWith,suzerain=null)=>({
+    gold,army,siege,navy,landing,dip,cul,loy,nob:24,pub:22,allyWith:[...allyWith],suzerain,
+    lockTurns:{},projects:{p1:false,p2:false,p3:false},generals:[],eliminated:false,levyCooldown:0
+  });
+  const nations={
+    tang:    mkN(3600,58000,20000,24000,12000,60,68,74,["silla"]),
+    silla:   mkN(1150,22000,6500,9000,4800,58,46,70,["tang"]),
+    baekje:  mkN(920,14500,4500,8200,4200,54,45,68,["goguryeo","wa"]),
+    goguryeo:mkN(1280,28000,9500,7500,3200,56,48,72,["baekje","wa","mohe"]),
+    wa:      mkN(1100,14000,3500,15500,8800,52,42,75,["baekje","goguryeo","kanto"]),
+    xiongnu: mkN(1350,32000,7500,0,0,48,40,72,["xixia"]),
+    tubo:    mkN(1300,30000,8000,0,0,50,46,74,[]),
+    mohe:    mkN(750,11500,2500,1500,500,46,36,74,["goguryeo"],"goguryeo"),
+    xixia:   mkN(780,11000,2500,0,0,48,40,74,["xiongnu"],"xiongnu"),
+    kanto:   mkN(820,12000,2500,4500,2000,48,40,74,["wa"],"wa"),
+    hokkaido:mkN(700,10000,2000,4000,2000,45,35,76,[],null)
+  };
+  return {
+    player:playerNation,
+    turn:1,maxTurns:80,year:641,season:0,ap:3,maxAp:3,apBoughtThisTurn:0,
+    initialSillaCount:forts.filter(f=>f.owner==="silla").length,
+    tangUnlockedShown:false,
+    tangAttackedBy:{},
+    selected:N_CAP[playerNation],
+    inspectNation:null,tab:"city",
+    letterTarget:N_ORDER.find(k=>k!==playerNation),
+    letterVictim:N_ORDER.filter(k=>k!==playerNation)[1],
+    lastLetterReply:"서신을 보낼 대상 지도자를 선택하고 친서, 중상모략, 또는 자유 서신을 발송하세요.",
+    trust:initTrust(),
+    wars:{},
+    loans:[],
+    trades:[],
+    forts,nations,fx:[],logs:[],over:false
+  };
+}
+
+let G=createState("baekje");
+let cam={x:0,y:0,z:1,drag:false,moved:false,lx:0,ly:0};
+
+const clamp=(v,lo=0,hi=100)=>Math.max(lo,Math.min(hi,Math.round(v)));
+const fortById=id=>G.forts.find(f=>f.id===id);
+const isAlly=(a,b)=>G.nations[a]?.allyWith.includes(b);
+const isElim=k=>!!G.nations[k]?.eliminated;
+const warKey=(a,b)=>[a,b].sort().join("|");
+const isAtWar=(a,b)=>!!G.wars[warKey(a,b)];
+const warTurnsLeft=(a,b)=>{const w=G.wars[warKey(a,b)];return w?Math.max(0,5-(G.turn-w.startTurn)):0;};
+const canNegotiatePeace=(a,b)=>isAtWar(a,b) && warTurnsLeft(a,b)===0;
+const isInitialTribeBond=(a,b)=>(INIT_SUZERAIN[a]===b || INIT_SUZERAIN[b]===a);
+const isTribeBondLocked=(a,b)=>G.turn<=15 && isInitialTribeBond(a,b);
+const tribeCanConquer=(tribe,target)=>{
+  const suz=G.nations[tribe]?.suzerain;
+  return !!(suz && !isElim(suz) && isAtWar(suz,target));
+};
+
+const getTrust=(a,b)=>G.trust[a]?.[b]??50;
+function modTrust(a,b,delta){
+  if(a===b)return;
+  G.trust[a][b]=clamp(G.trust[a][b]+delta,0,100);
+  G.trust[b][a]=clamp(G.trust[b][a]+delta,0,100);
+}
+const findRoute=(a,b)=>ROUTES.find(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+const sillaFallenCount=()=>Math.max(0,G.initialSillaCount-G.forts.filter(f=>f.owner==="silla").length);
+const tangCanWar=()=>sillaFallenCount()>=3;
+const tangCanAttack=(target)=>tangCanWar() || !!G.tangAttackedBy[target];
+const totalPop=n=>G.forts.filter(f=>f.owner===n).reduce((s,f)=>s+f.pop,0);
+const countBld=(n,k)=>G.forts.filter(f=>f.owner===n&&f.bld[k]).length;
+
+function getBorderCityCount(a,b){
+  const aSet=new Set(), bSet=new Set();
+  ROUTES.forEach(([x,y])=>{
+    const fx=fortById(x), fy=fortById(y);
+    if(!fx||!fy)return;
+    if(fx.owner===a && fy.owner===b){aSet.add(x);bSet.add(y);}
+    else if(fx.owner===b && fy.owner===a){aSet.add(y);bSet.add(x);}
+  });
+  return aSet.size+bSet.size;
+}
+
+function findCedeableCity(owner, receiver){
+  const cap=N_CAP[owner], isAI=(owner!==G.player);
+  const eligible=f=>f.owner===owner && f.id!==cap && (!isAI || f.origOwner!==owner);
+  const borderIds=new Set();
+  ROUTES.forEach(([x,y])=>{
+    const fx=fortById(x), fy=fortById(y);
+    if(!fx||!fy)return;
+    if(eligible(fx) && fy.owner===receiver) borderIds.add(x);
+    if(eligible(fy) && fx.owner===receiver) borderIds.add(y);
+  });
+  if(borderIds.size) return fortById([...borderIds][0]);
+  return G.forts.find(eligible) || null;
+}
+
+function totalMilitary(n){const x=G.nations[n];return x.army+x.siege+x.navy+x.landing;}
+
+function calcWarScore(a,b){
+  const w=G.wars[warKey(a,b)];
+  const gA=w?.gains?.[a]||0, gB=w?.gains?.[b]||0;
+  const milA=Math.max(1000,totalMilitary(a)), milB=Math.max(1000,totalMilitary(b));
+  const milScore=clamp(((milA-milB)/(milA+milB))*70, -45, 45);
+  const cityA=incomeOf(a).count, cityB=incomeOf(b).count;
+  const cityScore=clamp((cityA-cityB)*3, -25, 25);
+  const gainScore=clamp((gA-gB)*18, -45, 45);
+  return clamp(Math.round(milScore+cityScore+gainScore), -100, 100);
+}
+
+function generalBonuses(n){
+  const list=G.nations[n].generals||[];
+  let atk=1, def=1, upkeepCut=0;
+  list.forEach(gid=>{
+    const g=(N_GENERALS[n]||[]).find(x=>x.id===gid);
+    if(g){atk+=(g.atk||0); def+=(g.def||0); upkeepCut+=(g.upkeepCut||0);}
+  });
+  return {atk,def,upkeepCut:Math.min(0.35,upkeepCut)};
+}
+
+function tradeIncomeFor(target){
+  const P=G.player;
+  if(isAtWar(P,target) || isElim(target)) return 0;
+  const cnt=getBorderCityCount(P,target);
+  if(cnt<=0) return 0;
+  const base=cnt*15+(isAlly(P,target)?cnt*5:0);
+  const mult=1+countBld(P,"port")*0.20+(G.nations[P].projects.p2?0.35:0);
+  return Math.round(base*mult);
+}
+function totalTradeGold(){return G.trades.reduce((s,nKey)=>s+tradeIncomeFor(nKey),0);}
+function loanNetPerTurn(n){
+  let net=0;
+  G.loans.forEach(l=>{if(l.lender===n)net+=l.perTurn;if(l.borrower===n)net-=l.perTurn;});
+  return net;
+}
+function upkeepOf(n){
+  const x=G.nations[n], gb=generalBonuses(n);
+  const raw=Math.round((x.army+x.siege+x.navy+x.landing)*0.0022)+x.allyWith.length*20;
+  return Math.round(raw*(1-gb.upkeepCut));
+}
+function incomeOf(n){
+  const mine=G.forts.filter(f=>f.owner===n);
+  let gold=Math.round(totalPop(n)*0.00022);
+  mine.forEach(f=>{ gold+=Math.round(f.goldY*(f.bld.port?1.35:1))+(f.bld.market?15:0)+(f.bld.farm?6:0); });
+  if(G.season===2) gold=Math.round(gold*1.15);
+  if(n===G.player) gold+=totalTradeGold();
+  else if(G.nations[n].projects.p2) gold=Math.round(gold*1.20);
+  return {gold,count:mine.length};
+}
+function addLog(text,cls=""){G.logs.unshift({d:`${G.year} ${SEASONS[G.season]}`,text,cls});if(G.logs.length>180)G.logs.pop();}
+function spawnFx(id,color){const f=fortById(id);if(f){const p=fortPos(f);G.fx.push({x:p.x,y:p.y,color,t:0});}}
+function setAlliance(a,b,on){
+  const na=G.nations[a],nb=G.nations[b];
+  if(on){
+    delete G.wars[warKey(a,b)];
+    if(!na.allyWith.includes(b))na.allyWith.push(b);
+    if(!nb.allyWith.includes(a))nb.allyWith.push(a);
+    if(IS_TRIBE[a] && !IS_TRIBE[b]) na.suzerain=b;
+    if(IS_TRIBE[b] && !IS_TRIBE[a]) nb.suzerain=a;
+  }else{
+    na.allyWith=na.allyWith.filter(x=>x!==b);
+    nb.allyWith=nb.allyWith.filter(x=>x!==a);
+    if(na.suzerain===b) na.suzerain=null;
+    if(nb.suzerain===a) nb.suzerain=null;
+  }
+}
+
+function markEliminated(k){
+  const n=G.nations[k];
+  if(n.eliminated) return;
+  n.eliminated=true; n.gold=0; n.army=0; n.siege=0; n.navy=0; n.landing=0; n.suzerain=null;
+  [...n.allyWith].forEach(a=>setAlliance(k,a,false));
+  Object.keys(G.wars).forEach(wk=>{if(wk.split("|").includes(k)) delete G.wars[wk];});
+  G.trades=G.trades.filter(x=>x!==k);
+  addLog(`【공식 멸망】 ${N_NAME[k]}이(가) 모든 영토를 잃고 역사 속으로 사라졌습니다.`,"w");
+}
+
+function declareWar(attacker, defender){
+  if(attacker===defender || isElim(attacker) || isElim(defender))return;
+  if(isAlly(attacker,defender)) setAlliance(attacker,defender,false);
+  if(defender==="tang" && !G.tangAttackedBy[attacker]){
+    G.tangAttackedBy[attacker]=true;
+    addLog(`【당나라 반격 개시】 ${N_NAME[attacker]}의 공격으로 당나라가 반격을 개시합니다!`,"w");
+  }
+  const wk=warKey(attacker,defender);
+  const wasWar=!!G.wars[wk];
+  if(!wasWar) G.wars[wk]={startTurn:G.turn,gains:{[attacker]:0,[defender]:0}};
+  modTrust(attacker,defender,-22);
+  const P=G.player;
+  const other=(attacker===P?defender:defender===P?attacker:null);
+  if(other && G.trades.includes(other)){
+    G.trades=G.trades.filter(x=>x!==other);
+    addLog(`【교역 단절】 ${N_NAME[other]}와의 전쟁으로 교역로가 끊어졌습니다!`,"w");
+  }
+  G.loans=G.loans.filter(l=>{
+    if((l.lender===attacker&&l.borrower===defender)||(l.lender===defender&&l.borrower===attacker)){
+      addLog(`【채무 불이행】 ${N_NAME[l.borrower]}이(가) 전쟁으로 대출 상환을 거부했습니다!`,"w");
+      return false;
+    }
+    return true;
+  });
+  if(!wasWar && other) addLog(`【개전】 ${N_NAME[attacker]}과(와) ${N_NAME[defender]} 전쟁 돌입! (5턴간 평화협상 불가)`,"w");
+}
+
+function recordWarCapture(winner, loser){
+  const w=G.wars[warKey(winner,loser)];
+  if(w){w.gains[winner]=(w.gains[winner]||0)+1;}
+}
+
+function concludePeace(a,b){
+  delete G.wars[warKey(a,b)];
+  if(a==="tang") delete G.tangAttackedBy[b];
+  if(b==="tang") delete G.tangAttackedBy[a];
+  modTrust(a,b,10);
+}
+
+function showModalCustom(title,body,buttons){
+  document.getElementById("mTitle").textContent=title;
+  document.getElementById("mBody").textContent=body;
+  const b=document.getElementById("mBtns"); b.innerHTML="";
+  buttons.forEach(opt=>{
+    const btn=document.createElement("button");
+    btn.textContent=opt.label;
+    btn.onclick=()=>{document.getElementById("modal").classList.remove("open");if(opt.run)opt.run();render();};
+    b.appendChild(btn);
+  });
+  document.getElementById("modal").classList.add("open");
+}
+function showAlertModal(title,body){showModalCustom(title,body,[{label:"확인"}]);}
+
+function checkTangUnlock(){
+  if(tangCanWar() && !G.tangUnlockedShown){
+    G.tangUnlockedShown=true;
+    addLog("【전쟁제한 해제!】 신라 성 3개 함락으로 당 대군이 전면전에 돌입합니다!","w");
+    showAlertModal("전쟁제한 해제!","신라의 성 3개 이상이 함락되어 당나라의 참전 제한이 완전히 해제되었습니다.");
+  }
+}
+
+// 종주국 -> 조공국(부족) 물자동원
+function levyVassal(tribeKey){
+  const P=G.player, t=G.nations[tribeKey], me=G.nations[P];
+  if(IS_TRIBE[P] || t.suzerain!==P || t.eliminated) return;
+  if(t.levyCooldown>0){showAlertModal("물자동원 대기",`조공국 물자동원은 4턴마다 가능합니다. (${t.levyCooldown}턴 남음)`);return;}
+  if(G.ap<=0){showAlertModal("행동력 부족","물자동원에 AP 1이 필요합니다.");return;}
+  G.ap--;
+  const takeGold=Math.min(300,Math.round(t.gold*0.4));
+  const takeArmy=Math.min(2500,Math.round(t.army*0.25));
+  t.gold-=takeGold; t.army-=takeArmy;
+  me.gold+=takeGold; me.army+=takeArmy;
+  t.levyCooldown=4; modTrust(P,tribeKey,-8);
+  addLog(`【종주국 물자동원】 조공국 ${N_NAME[tribeKey]}로부터 금 ${takeGold} · 육군 ${takeArmy.toLocaleString()}명을 징발했습니다.`,"g");
+  render();
+}
+
+function tryAIRestoration(nKey){
+  const n=G.nations[nKey];
+  if(n.eliminated) return;
+  // 부족국가는 부흥운동 불가 -> 즉시 공식 멸망
+  if(IS_TRIBE[nKey]){ markEliminated(nKey); return; }
+  const gold=Math.max(0,n.gold);
+  if(gold<=0){ markEliminated(nKey); return; }
+  const cap=fortById(N_CAP[nKey]);
+  const prob=clamp(10+Math.floor(gold*0.04),10,85);
+  n.gold=0;
+  if(Math.random()*100<prob){
+    const prev=cap.owner;
+    cap.owner=nKey; cap.def=65;
+    n.army=Math.max(n.army,9500); n.siege=Math.max(n.siege,2500); n.loy=60;
+    spawnFx(cap.id,N_COL[nKey]);
+    addLog(`【AI 부흥운동 성공!】 ${N_NAME[nKey]}이(가) 금 ${gold}을 투입해 원래 수도 ${cap.name}을(를) 탈환했습니다!`,"w");
+    if(prev==="silla")checkTangUnlock();
+  }else{
+    addLog(`【AI 부흥운동 실패】 ${N_NAME[nKey]}의 ${cap.name} 부흥운동이 진압되었습니다.`,"");
+    markEliminated(nKey);
+  }
+}
+
+function triggerRestoration(){
+  const P=G.player, me=G.nations[P], cap=fortById(N_CAP[P]);
+  if(IS_TRIBE[P]){
+    markEliminated(P); G.over=true;
+    showEndModal(`패배 : ${N_NAME[P]} 멸망`,"부족국가는 부흥운동을 일으킬 수 없어 모든 영토 상실과 함께 멸망했습니다.");
+    return;
+  }
+  const gold=Math.max(0,me.gold);
+  if(gold<=0){
+    markEliminated(P); G.over=true;
+    showEndModal(`패배 : ${N_NAME[P]} 공식 멸망`,"남은 성곽과 국고가 모두 소진되어 부흥운동을 일으킬 수 없었습니다.");
+    return;
+  }
+  const prob=clamp(10+Math.floor(gold*0.04), 10, 85);
+  showModalCustom(
+    `【최후의 부흥운동】 ${N_NAME[P]} 멸망 위기!`,
+    `모든 성곽을 잃었습니다.\n남은 국고(금 ${gold.toLocaleString()})를 전액 투입해 원래 수도 [${cap.name}]에서 최후의 부흥운동을 일으키시겠습니까?\n\n• 예상 성공 확률: ${prob}%`,
+    [
+      {
+        label:`남은 금 ${gold.toLocaleString()} 전액 투입 — ${cap.name} 부흥운동 개시! (${prob}%)`,
+        run:()=>{
+          me.gold=0;
+          if(Math.random()*100<prob){
+            const prevOwner=cap.owner;
+            cap.owner=P; cap.def=65; cap.maxDef=Math.max(cap.maxDef,80);
+            me.army=Math.max(me.army,9500); me.siege=Math.max(me.siege,2500); me.navy=Math.max(me.navy,3000);
+            me.loy=Math.max(me.loy,60); me.nob=28; me.pub=22;
+            G.selected=cap.id; spawnFx(cap.id,"#e4bd4f");
+            addLog(`【부흥운동 대성공!】 금 ${gold}을 쏟아부어 원래 수도 ${cap.name}을(를) 되찾았습니다!`,"g");
+            if(prevOwner==="silla")checkTangUnlock();
+            showAlertModal("부흥운동 대성공!",`유민들이 일제히 봉기하여 ${cap.name}을(를) 탈환했습니다!`);
+          }else{
+            markEliminated(P); G.over=true;
+            showEndModal(`패배 : ${N_NAME[P]} 공식 멸망`,`${cap.name} 부흥운동이 좌절되어 끝내 멸망했습니다.`);
+          }
+        }
+      },
+      {label:"부흥 포기 (공식 멸망 인정)",run:()=>{markEliminated(P);G.over=true;showEndModal(`패배 : ${N_NAME[P]} 공식 멸망`,"모든 성곽을 잃었습니다.");}}
+    ]
+  );
+}
+
+function openPeaceModal(target){
+  const P=G.player, me=G.nations[P], en=G.nations[target];
+  if(!isAtWar(P,target)) return;
+  const left=warTurnsLeft(P,target);
+  if(left>0){showAlertModal("평화협상 불가",`개전 후 5턴간은 평화협상을 맺을 수 없습니다. (${left}턴 남음)`);return;}
+  const score=calcWarScore(P,target), statusTxt=score>=20?"아국 우세":score<=-20?"아국 열세":"호각세";
+  const enemyCity=findCedeableCity(target,P), myCity=findCedeableCity(P,target);
+
+  const opts=[
+    {label:"1) 백지 평화 제의 (조건 없는 휴전)",run:()=>{
+      if(score>=-10){concludePeace(P,target);addLog(`【평화협정】 ${N_NAME[target]}과 백지 평화 합의.`,"g");showAlertModal("평화협상 타결",`${N_NAME[target]}이(가) 백지 평화를 수락했습니다.`);}
+      else showAlertModal("평화협상 거부!",`${N_NAME[target]}이(가) 백지 평화를 거절했습니다.`);
+    }},
+    {label:"2) 배상금 600금 요구하며 평화 제의",run:()=>{
+      if(score>=15){const pay=Math.min(600,en.gold);en.gold-=pay;me.gold+=pay;concludePeace(P,target);addLog(`【평화협정】 ${N_NAME[target]} 배상금 ${pay}금 수령.`,"g");showAlertModal("배상금 수령 & 종전",`${N_NAME[target]}이(가) 배상금 ${pay}금을 지불했습니다.`);}
+      else showAlertModal("평화협상 거부!",`${N_NAME[target]}이(가) 배상금 요구를 거부했습니다.`);
+    }}
+  ];
+  if(enemyCity) opts.push({label:`3) 점령지 [${enemyCity.name}] 할양 요구`,run:()=>{
+    if(score>=32){enemyCity.owner=P;enemyCity.def=55;spawnFx(enemyCity.id,"#e4bd4f");concludePeace(P,target);addLog(`【평화협정】 점령지 ${enemyCity.name} 할양받고 종전!`,"g");if(target==="silla")checkTangUnlock();}
+    else showAlertModal("평화협상 거부!",`${N_NAME[target]}이(가) 할양 요구를 거부했습니다.`);
+  }});
+  opts.push({label:"4) 배상금 600금 지불하고 평화 요청",run:()=>{
+    if(me.gold<600){showAlertModal("자금 부족","금 600이 부족합니다.");return;}
+    if(score>=-40){me.gold-=600;en.gold+=600;concludePeace(P,target);addLog(`【굴욕적 휴전】 ${N_NAME[target]}에 600금 지불.`,"w");}
+    else showAlertModal("평화협상 거부!",`${N_NAME[target]}이(가) 거절했습니다.`);
+  }});
+  if(myCity) opts.push({label:`5) ${myCity.name} 할양하고 즉시 평화 요청`,run:()=>{
+    myCity.owner=target;myCity.def=55;spawnFx(myCity.id,N_COL[target]);concludePeace(P,target);addLog(`【성곽 할양 휴전】 ${myCity.name} 할양 후 종전.`,"w");
+  }});
+  opts.push({label:"협상 취소"});
+  showModalCustom(`【평화협상】 ${N_NAME[target]}`,`현재 전쟁 유불리 점수: ${score>=0?"+":""}${score}점 (${statusTxt})`,opts);
+}
+
+function requestLoanFrom(lender, amount){
+  const P=G.player, me=G.nations[P], ln=G.nations[lender], tr=getTrust(P,lender);
+  if(G.ap<=0){showAlertModal("행동력 부족","AP 1이 필요합니다.");return;}
+  if(isAtWar(P,lender)||isElim(lender)){showAlertModal("대출 불가","전쟁 중이거나 멸망한 국가입니다.");return;}
+  G.ap--;
+  const canAfford=ln.gold>=amount+350, minTrust=isAlly(P,lender)?40:60;
+  if(canAfford && tr>=minTrust){
+    const highTrust=tr>=75, turns=highTrust?8:6, rate=highTrust?1.18:1.25, perTurn=Math.round((amount*rate)/turns);
+    ln.gold-=amount; me.gold+=amount;
+    G.loans.push({id:Date.now()+Math.random(),lender,borrower:P,principal:amount,remainingTurns:turns,perTurn,trustAtLoan:tr});
+    modTrust(P,lender,3);
+    addLog(`【차관 도입】 ${N_NAME[lender]}로부터 금 ${amount} 대출 (${turns}턴간 -${perTurn}/턴).`,"g");
+    showAlertModal("대출 승인",`${N_NAME[lender]}이(가) 금 ${amount} 대출을 승인했습니다.`);
+  }else{
+    showAlertModal("대출 거절",`${N_NAME[lender]}이(가) 여력 또는 신뢰도 부족으로 거절했습니다.`);
+  }
+  render();
+}
+
+function sendLeaderLetter(mode){
+  const P=G.player, target=G.letterTarget, victim=G.letterVictim;
+  if(!target || target===P || isElim(target)) return;
+  const me=G.nations[P], tn=G.nations[target];
+  if(G.ap<=0){showAlertModal("행동력 부족","AP가 부족합니다.");return;}
+  const freeText=(document.getElementById("freeLetterInput")?.value||"").trim(), curTrust=getTrust(P,target);
+
+  if(mode==="friendly"){
+    if(me.gold<120){showAlertModal("자금 부족","금 120이 필요합니다.");return;}
+    G.ap--; me.gold-=120;
+    const gain=10+Math.floor(me.dip/15); modTrust(P,target,gain);
+    G.lastLetterReply=`[${N_NAME[target]} ${N_LEADER[target]}] "${N_TONE[target]}, 친서와 예물을 잘 받았소." (신뢰 +${gain})`;
+    addLog(`【친서 교환】 ${N_NAME[target]} 신뢰 +${gain}.`,"m");
+    render(); return;
+  }
+  if(mode==="slander"){
+    if(!victim || victim===P || victim===target || isElim(victim)){showAlertModal("대상 오류","제3국을 선택하세요.");return;}
+    if(me.gold<260){showAlertModal("자금 부족","금 260이 필요합니다.");return;}
+    G.ap--; me.gold-=260;
+    const tvTrust=getTrust(target,victim), victimSize=incomeOf(victim).count;
+    const prob=clamp(42+(me.dip-50)*0.6+(curTrust-50)*0.45+(victimSize>=10?14:0)-(tvTrust-50)*0.55,15,88);
+    if(Math.random()*100<prob){
+      const drop=22+Math.floor(Math.random()*14); modTrust(target,victim,-drop);
+      let extra="";
+      if(isAlly(target,victim) && !isTribeBondLocked(target,victim) && getTrust(target,victim)<42){
+        setAlliance(target,victim,false); tn.lockTurns[victim]=4;
+        extra=` 결국 ${N_NAME[target]}이(가) ${N_NAME[victim]}과 동맹을 파기했습니다!`;
+        addLog(`【모략 대성공!】 ${N_NAME[target]}-${N_NAME[victim]} 동맹 파기!`,"g");
+      }
+      G.lastLetterReply=`[${N_NAME[target]} ${N_LEADER[target]}] "${N_TONE[target]}, ${N_NAME[victim]}의 음모를 경계하겠소."${extra}`;
+    }else{
+      modTrust(P,target,-16); modTrust(P,victim,-14);
+      G.lastLetterReply=`[${N_NAME[target]} ${N_LEADER[target]}] "${N_TONE[target]}, 얕은 이간질을 시도하다니!"`;
+    }
+    render(); return;
+  }
+  if(mode==="free"){
+    if(!freeText){showAlertModal("서신 내용 필요","내용을 입력하세요.");return;}
+    G.ap--;
+    let mv=N_ORDER.find(k=>k!==P && k!==target && !isElim(k) && (freeText.includes(N_NAME[k])||freeText.includes(N_LEADER[k])));
+    const isSlander=/배신|모략|음모|속이|위험|조심|치자|공격|토벌|이간/.test(freeText);
+    const isFriendly=/친선|우호|동맹|협력|화친|감사|존경|함께|평화/.test(freeText);
+    const isThreat=/항복|무릎|박살|멸망|전쟁|협박|죽/.test(freeText);
+    let reply="";
+    if(isSlander && mv){
+      if(Math.random()*100<clamp(45+(curTrust-50)*0.5+(me.dip-50)*0.5,20,85)){
+        modTrust(target,mv,-18); reply=`"${N_TONE[target]}, ${N_NAME[mv]}을(를) 주시하겠소." (신뢰 -18)`;
+        if(isAlly(target,mv)&&!isTribeBondLocked(target,mv)&&getTrust(target,mv)<40){setAlliance(target,mv,false);reply+=" 동맹 파기!";}
+      }else{modTrust(P,target,-10);reply=`"${N_TONE[target]}, 근거 없는 비방은 불쾌하군."`;}
+    }else if(isThreat){modTrust(P,target,-15);reply=`"${N_TONE[target]}, 전장에서 칼로 답하겠소!"`;}
+    else if(isFriendly){modTrust(P,target,8);reply=`"${N_TONE[target]}, 화친의 뜻은 잘 알았소." (신뢰 +8)`;}
+    else{modTrust(P,target,3);reply=`"${N_TONE[target]}, 서신('${freeText.slice(0,20)}...')을 읽었소."`;}
+    G.lastLetterReply=`[${N_NAME[target]} ${N_LEADER[target]}] ${reply}`;
+    render();
+  }
+}
+
+function grantLoan(borrower, amount){
+  const P=G.player, me=G.nations[P], tr=getTrust(P,borrower);
+  if(!isAlly(P,borrower) || tr<40 || me.gold<amount || G.ap<=0) return;
+  G.ap--; me.gold-=amount; G.nations[borrower].gold+=amount;
+  const highTrust=tr>=70, turns=highTrust?8:6, rate=highTrust?1.18:1.25, perTurn=Math.round((amount*rate)/turns);
+  G.loans.push({id:Date.now()+Math.random(),lender:P,borrower,principal:amount,remainingTurns:turns,perTurn,trustAtLoan:tr});
+  modTrust(P,borrower,highTrust?6:4);
+  addLog(`【동맹 대출】 ${N_NAME[borrower]}에 금 ${amount} 대출 (${turns}턴간 +${perTurn}/턴).`,"g");
+  render();
+}
+
+function actionsForTab(){
+  const P=G.player, sel=fortById(G.selected), me=G.nations[P], prj=me.projects, pName=N_PROJECTS[P];
+  if(G.tab==="city") return [
+    {title:"농장 개발",desc:"인구 +4,500, 성장률 3배, 턴당 금 +6, 민심반발 -5.",cost:"AP 1 | 금 130",dis:()=>!sel||sel.owner!==P||me.gold<130,run:()=>{me.gold-=130;sel.pop+=4500;sel.bld.farm=true;me.pub=clamp(me.pub-5);addLog(`${sel.name} 농장 개발.`,"g");}},
+    {title:"시장 건설",desc:"상업 발달. 매 턴 금 수입 +15.",cost:"AP 1 | 금 140",dis:()=>!sel||sel.owner!==P||sel.bld.market||me.gold<140,run:()=>{me.gold-=140;sel.bld.market=true;addLog(`${sel.name} 시장 건설.`,"g");}},
+    {title:"병영 건설",desc:"병영 1개당 육군·공성 양성 +15% 누적.",cost:"AP 1 | 금 150",dis:()=>!sel||sel.owner!==P||sel.bld.barracks||me.gold<150,run:()=>{me.gold-=150;sel.bld.barracks=true;addLog(`${sel.name} 병영 건설.`,"g");}},
+    {title:"성벽 축조",desc:"성 수비력 +25, 방어 상한 +25.",cost:"AP 1 | 금 160",dis:()=>!sel||sel.owner!==P||sel.bld.wall||me.gold<160,run:()=>{me.gold-=160;sel.bld.wall=true;sel.maxDef+=25;sel.def+=25;addLog(`${sel.name} 성벽 축조.`,"g");}},
+    {title:"항구 건설",desc:"항구 1개당 교역수익 +20% · 해군양성 +15% 누적, 수비 +10.",cost:"AP 1 | 금 170",dis:()=>!sel||sel.owner!==P||!sel.coastal||sel.bld.port||me.gold<170,run:()=>{me.gold-=170;sel.bld.port=true;sel.maxDef+=10;sel.def+=10;addLog(`${sel.name} 항구 건설.`,"g");}},
+    {title:"학살(공포 통치)",desc:"인구 -35%, 금 +240, 반발 폭증, 문화 -7.",cost:"AP 1 | 위험",danger:true,dis:()=>!sel||sel.pop<4000,run:()=>{const loss=Math.round(sel.pop*0.35);sel.pop-=loss;me.gold+=240;me.pub=clamp(me.pub+24);me.nob=clamp(me.nob+18);me.cul=clamp(me.cul-7);spawnFx(sel.id,"#ff4d4d");addLog(`【학살】 ${sel.name} 인구 -${loss}.`,"w");}}
+  ];
+
+  if(G.tab==="mil"){
+    const route=sel?G.forts.filter(f=>f.owner===P).map(m=>findRoute(m.id,sel.id)).find(Boolean):null;
+    const isTribeP=!!IS_TRIBE[P];
+    const tangBlocked=P==="tang" && sel && !tangCanAttack(sel.owner);
+    const tribeBlocked=isTribeP && sel && !tribeCanConquer(P,sel.owner);
+    const canAtk=sel&&sel.owner!==P&&!isAlly(P,sel.owner)&&!!route&&!tangBlocked&&!tribeBlocked;
+    const canRaid=isTribeP&&sel&&sel.owner!==P&&!isAlly(P,sel.owner)&&!!route;
+    const armyMul=1+countBld(P,"barracks")*0.15, navyMul=1+countBld(P,"port")*0.15, gb=generalBonuses(P);
+
+    const list=[
+      {title:"육군·공성병 양성",desc:`야전 +${Math.round(3200*armyMul)}, 공성 +${Math.round(1400*armyMul)} (병영 ${countBld(P,"barracks")}개).`,cost:"AP 1 | 금 160",dis:()=>me.gold<160,run:()=>{me.gold-=160;me.army+=Math.round(3200*armyMul);me.siege+=Math.round(1400*armyMul);me.pub=clamp(me.pub+7);addLog("육군·공성병 양성.","g");}},
+      {title:"해군·상륙병 양성",desc:`해군 +${Math.round(2600*navyMul)}, 상륙 +${Math.round(1500*navyMul)} (항구 ${countBld(P,"port")}개).`,cost:"AP 1 | 금 170",dis:()=>me.gold<170,run:()=>{me.gold-=170;me.navy+=Math.round(2600*navyMul);me.landing+=Math.round(1500*navyMul);addLog("해군·상륙병 양성.","g");}},
+      {title:"전쟁 개시(선택 성곽)",desc:tangBlocked?"당나라는 신라 3성 함락 또는 피격 시에만 공격 가능.":tribeBlocked?"부족국가는 종주국이 전쟁 중인 적국만 정복 가능!":"개전 시 5턴간 휴전 불가 · 교역 단절!",cost:"AP 1 | 중패널티",danger:true,dis:()=>!canAtk,run:()=>{
+        const prev=sel.owner,ter=route[2];
+        declareWar(P,prev);
+        let pen=TERRAIN_PENALTY[ter]||1;
+        if(prj.p2 && (ter==="sea_yellow"||ter==="strait_korea")) pen=1-(1-pen)*0.5;
+        if(G.season===1 && (ter==="sea_yellow"||ter==="strait_korea")) pen*=0.9;
+        if(G.season===3 && ter==="land") pen*=0.9;
+        const myF=G.forts.filter(f=>f.owner===P);
+        if(myF.length)myF[0].pop=Math.max(2000,Math.round(myF[0].pop*0.95));
+        me.nob=clamp(me.nob+10);me.loy=clamp(me.loy-9);me.pub=clamp(me.pub+11);
+        const atk=(sel.coastal?(me.navy*1.1+me.landing*1.45+me.army*0.5):(me.army*1.15+me.siege*1.55+me.navy*0.35))*pen*gb.atk;
+        const defP=sel.def*(sel.bld.wall?330:260)*(AI_MULT[prev]||1.2)*generalBonuses(prev).def;
+        spawnFx(sel.id,"#ff6b6b");
+        if(atk>defP*(0.92+Math.random()*0.38)){
+          sel.owner=P;sel.def=55;sel.bld={port:false,market:false,wall:false,barracks:false,farm:false};
+          me.army=Math.round(me.army*0.84);me.navy=Math.round(me.navy*0.84);me.gold+=130;
+          recordWarCapture(P,prev);
+          addLog(`${sel.name}(${N_NAME[prev]}) 점령!`,"g");
+          if(prev==="silla")checkTangUnlock();
+          if(incomeOf(prev).count===0) tryAIRestoration(prev);
+        }else{sel.def=Math.max(20,sel.def-12);me.army=Math.round(me.army*0.76);me.navy=Math.round(me.navy*0.78);addLog(`${sel.name} 공략 실패.`,"w");}
+      }}
+    ];
+    if(isTribeP){
+      list.push({
+        title:"[부족 전용] 인접 도시 약탈",
+        desc:"점령 없이 금 +180 약탈, 상대 성 수비력 -15 (신뢰 -12).",
+        cost:"AP 1 | 부족 약탈",
+        danger:true,
+        dis:()=>!canRaid,
+        run:()=>{
+          const prev=sel.owner, loot=Math.min(180,Math.max(80,Math.round(G.nations[prev].gold*0.12)));
+          G.nations[prev].gold=Math.max(0,G.nations[prev].gold-loot);
+          me.gold+=loot; sel.def=Math.max(20,sel.def-15); modTrust(P,prev,-12);
+          spawnFx(sel.id,"#f5bd82");
+          addLog(`【부족 약탈】 ${N_NAME[prev]}의 ${sel.name}을(를) 약탈해 금 +${loot}을 챙겼습니다!`,"g");
+        }
+      });
+    }
+    (N_GENERALS[P]||[]).forEach(g=>{
+      const hired=me.generals.includes(g.id);
+      list.push({title:`[명장] ${g.name} 등용`,desc:g.role,cost:hired?"등용 완료":`AP 1 | 금 ${g.cost}`,wonder:true,dis:()=>hired||me.gold<g.cost,run:()=>{me.gold-=g.cost;me.generals.push(g.id);if(g.dip)me.dip=clamp(me.dip+g.dip);addLog(`【명장 등용】 ${g.name} 합류!`,"g");}});
+    });
+    return list;
+  }
+
+  if(G.tab==="mega"){
+    const route=sel?G.forts.filter(f=>f.owner===P).map(m=>findRoute(m.id,sel.id)).find(Boolean):null;
+    const canBribe=sel&&sel.owner!==P&&!isAlly(P,sel.owner)&&!!route&&(!IS_TRIBE[P]||tribeCanConquer(P,sel.owner));
+    const bribeProb=Math.min(80,55+Math.floor((me.dip-40)*0.5));
+    return [
+      {title:`[국책] ${pName.p1}`,desc:"영구버프: 문화 +25, 매 턴 인접 적 성곽 문화 귀순 확률 상승.",cost:prj.p1?"완공됨":"AP 1 | 금 1,800",wonder:true,dis:()=>prj.p1||me.gold<1800,run:()=>{me.gold-=1800;prj.p1=true;me.cul=clamp(me.cul+25);me.pub=clamp(me.pub-8);spawnFx(N_CAP[P],"#e4bd4f");addLog(`【대형 국책 완공】 ${pName.p1} 완공!`,"g");}},
+      {title:`[국책] ${pName.p2}`,desc:"영구버프: 해상·상륙 패널티 절반 완화 + 전체 교역 수익 +35%.",cost:prj.p2?"완공됨":"AP 1 | 금 2,000",wonder:true,dis:()=>prj.p2||me.gold<2000,run:()=>{me.gold-=2000;prj.p2=true;spawnFx(N_CAP[P],"#64d2b4");addLog(`【대형 국책 완공】 ${pName.p2} 완공!`,"g");}},
+      {title:`[국책] ${pName.p3}`,desc:"영구버프: 매 턴 기본 AP +1(최대 4), 충성 +15, 반발 -10.",cost:prj.p3?"완공됨":"AP 1 | 금 2,500",wonder:true,dis:()=>prj.p3||me.gold<2500,run:()=>{me.gold-=2500;prj.p3=true;G.maxAp+=1;G.ap+=1;me.loy=clamp(me.loy+15);me.nob=clamp(me.nob-10);me.pub=clamp(me.pub-10);spawnFx(N_CAP[P],"#e4bd4f");addLog(`【대형 국책 완공】 ${pName.p3} 완공! (AP +1)`,"g");}},
+      {title:"[모략] 성주 매수",desc:`인접 적 성곽 매수 (${bribeProb}% 무혈 항복 / 실패 시 수비력 -50%).`,cost:"AP 1 | 금 1,400",danger:true,dis:()=>!canBribe||me.gold<1400,run:()=>{
+        me.gold-=1400; const prev=sel.owner;
+        if(Math.random()*100<bribeProb){
+          sel.owner=P;sel.def=60; spawnFx(sel.id,"#e4bd4f");
+          addLog(`【성주 매수 성공!】 ${N_NAME[prev]}의 ${sel.name} 성주가 투항!`,"g");
+          if(prev==="silla")checkTangUnlock();
+          if(incomeOf(prev).count===0) tryAIRestoration(prev);
+        }else{sel.def=Math.max(15,Math.round(sel.def*0.5));spawnFx(sel.id,"#f28686");addLog(`【성주 매수 부분성공】 ${sel.name} 수비력 -50%!`,"w");}
+      }},
+      {title:"[모략] 적국 반란 선동",desc:"선택 성곽 소유국의 병력 -15% 이탈, 반발 폭증.",cost:"AP 1 | 금 1,000",danger:true,dis:()=>!sel||sel.owner===P||me.gold<1000,run:()=>{
+        me.gold-=1000; const prev=sel.owner, en=G.nations[prev];
+        const cut=Math.round(en.army*0.15); en.army=Math.max(0,en.army-cut);
+        en.pub=clamp(en.pub+20); en.nob=clamp(en.nob+15); modTrust(P,prev,-18);
+        spawnFx(sel.id,"#ff6b6b"); addLog(`【반란 선동】 ${N_NAME[prev]} 육군 -${cut}명 이탈!`,"m");
+      }}
+    ];
+  }
+
+  if(G.tab==="trade"){
+    const list=[];
+    N_ORDER.filter(k=>k!==P && !isElim(k)).forEach(k=>{
+      const cnt=getBorderCityCount(P,k);
+      if(cnt<=0) return;
+      const active=G.trades.includes(k), war=isAtWar(P,k), est=tradeIncomeFor(k);
+      list.push({
+        title:`${N_NAME[k]} 교역로 ${active?"(운영중)":""}`,
+        desc:war?`전쟁 중 교역 불가`:`접경 도시 ${cnt}곳 연결 · 예상 +${est}금/턴`,
+        cost:active?"유지 중":"AP 1 | 금 140",
+        dis:()=>active||war||me.gold<140||me.dip<30,
+        run:()=>{me.gold-=140;G.trades.push(k);modTrust(P,k,6);addLog(`【교역 개설】 ${N_NAME[k]} 교역로 개설.`,"g");}
+      });
+    });
+    me.allyWith.filter(a=>!isElim(a)).forEach(ally=>{
+      const tr=getTrust(P,ally), terms=tr>=70?"우대(8턴, 이자18%)":tr>=40?"단기(6턴, 이자25%)":"신뢰 40+ 필요";
+      [500,1000,2000].forEach(amt=>{
+        list.push({title:`${N_NAME[ally]}에 대출 (${amt}금)`,desc:`신뢰도 ${tr} · ${terms}`,cost:`AP 1 | 금 ${amt}`,finance:true,dis:()=>tr<40||me.gold<amt,run:()=>grantLoan(ally,amt)});
+      });
+    });
+    return list;
+  }
+
+  if(G.tab==="ally") return N_ORDER.filter(k=>k!==P && !isElim(k)).map(k=>{
+    const allied=isAlly(P,k), war=isAtWar(P,k), locked=(me.lockTurns[k]||0)>0, tr=getTrust(P,k);
+    if(war){
+      const wLeft=warTurnsLeft(P,k);
+      return {
+        title:`${N_NAME[k]} 평화협상`,
+        desc:wLeft>0?`개전 5턴 금지 중 (${wLeft}턴 후 협상 가능)`:`전쟁 중 (유불리 ${calcWarScore(P,k)>=0?"+":""}${calcWarScore(P,k)}점)`,
+        cost:wLeft>0?`협상 불가 (${wLeft}턴)`:"AP 0 | 협상 열기",
+        noApCost:true, wonder:true, dis:()=>wLeft>0, run:()=>openPeaceModal(k)
+      };
+    }
+    if(allied){
+      const bondLocked=isTribeBondLocked(P,k);
+      return {
+        title:`${N_NAME[k]} ${IS_TRIBE[P]?"종주국 변경(파기)":"동맹 파기"}`,
+        desc:bondLocked?`초기 종주국: 15턴까지 파기 불가 (현재 ${G.turn}턴)`:`신뢰 ${tr} · 외교 -28, 반발 +16, 충성 -12.`,
+        cost:bondLocked?"15턴까지 잠금":"AP 1 | 중패널티",
+        danger:true, dis:()=>bondLocked,
+        run:()=>{setAlliance(P,k,false);modTrust(P,k,-30);me.dip=clamp(me.dip-28);me.nob=clamp(me.nob+16);me.loy=clamp(me.loy-12);me.lockTurns[k]=3;G.nations[k].dip=clamp(G.nations[k].dip-25);addLog(`【결별】 ${N_NAME[k]}과의 동맹/조공 관계를 파기.`,"w");}
+      };
+    }
+    const isTribeP=!!IS_TRIBE[P];
+    const costGold=isTribeP?400:240, costArmy=isTribeP?3000:0;
+    return {
+      title:`${N_NAME[k]} ${isTribeP?"종주국 섬기기(조공)":"동맹 체결"}`,
+      desc:locked?`대기 ${me.lockTurns[k]}턴`:isTribeP?`조공: 금 400 + 육군 3,000 바침 (신뢰 ${tr})`:`신뢰 ${tr} · 신뢰 55+ 또는 외교 68+ 필요`,
+      cost:isTribeP?"AP 1 | 금 400 + 육군 3k":"AP 1 | 금 240",
+      dis:()=>locked||me.gold<costGold||me.army<costArmy||(isTribeP&&IS_TRIBE[k])||(!isTribeP&&tr<55&&me.dip<68),
+      run:()=>{
+        me.gold-=costGold;
+        if(isTribeP){
+          [...me.allyWith].forEach(oldA=>setAlliance(P,oldA,false));
+          me.army-=costArmy; G.nations[k].gold+=costGold; G.nations[k].army+=costArmy;
+          addLog(`【조공 헌납】 ${N_NAME[k]}을(를) 새 종주국으로 섬겼습니다!`,"g");
+        }else addLog(`${N_NAME[k]}과 동맹 체결.`,"g");
+        setAlliance(P,k,true); modTrust(P,k,12);
+      }
+    };
+  });
+
+  const apCost=400+G.apBoughtThisTurn*500;
+  return [
+    {title:"문화 진흥",desc:"문화력 +12.",cost:"AP 1 | 금 140",dis:()=>me.gold<140,run:()=>{me.gold-=140;me.cul=clamp(me.cul+12);addLog("문화력 +12.","g");}},
+    {title:"외교 사절",desc:"외교력 +15, 모든 비전쟁국 신뢰 +3.",cost:"AP 1 | 금 130",dis:()=>me.gold<130,run:()=>{me.gold-=130;me.dip=clamp(me.dip+15);N_ORDER.filter(k=>k!==P&&!isElim(k)&&!isAtWar(P,k)).forEach(k=>modTrust(P,k,3));addLog("외교력 +15 및 주변국 신뢰 상승.","g");}},
+    {title:"조정·민심 안정",desc:"귀족반발 -14, 민심반발 -12, 충성 +6.",cost:"AP 1 | 금 145",dis:()=>me.gold<145,run:()=>{me.gold-=145;me.nob=clamp(me.nob-14);me.pub=clamp(me.pub-12);me.loy=clamp(me.loy+6);addLog("조정 안정.","g");}},
+    {title:"긴급 어전회의 (AP +1)",desc:"남는 금을 소모해 이번 턴 행동력 +1 즉시 확보.",cost:`AP 0 | 금 ${apCost}`,wonder:true,noApCost:true,dis:()=>me.gold<apCost,run:()=>{me.gold-=apCost;G.ap+=1;G.apBoughtThisTurn++;addLog(`【긴급 어전회의】 금 ${apCost}으로 AP +1 확보.`,"g");}}
+  ];
+}
+
+function payUpkeepAndIncome(n){
+  const x=G.nations[n]; x.gold=x.gold+incomeOf(n).gold-upkeepOf(n);
+  if(x.gold<0){const cut=Math.round(x.army*0.12);x.army=Math.max(0,x.army-cut);x.gold=0;if(n===G.player)addLog(`【재정난】 육군 -${cut} 해산!`,"w");}
+}
+
+function processLoans(){
+  const next=[];
+  G.loans.forEach(l=>{
+    if(isElim(l.borrower)||isElim(l.lender)) return;
+    const b=G.nations[l.borrower], len=G.nations[l.lender];
+    const defaultRisk=(l.borrower!==G.player && l.trustAtLoan<70)?(70-l.trustAtLoan)*0.004:0;
+    if(defaultRisk>0 && Math.random()<defaultRisk){modTrust(l.lender,l.borrower,-12);addLog(`【상환 연체】 ${N_NAME[l.borrower]} 연체!`,"w");next.push(l);return;}
+    b.gold=Math.max(0,b.gold-l.perTurn); len.gold+=l.perTurn; l.remainingTurns--;
+    if(l.lender===G.player||l.borrower===G.player) modTrust(l.lender,l.borrower,1);
+    if(l.remainingTurns>0) next.push(l);
+  });
+  G.loans=next;
+}
+
+function runAI(nKey){
+  const n=G.nations[nKey];
+  if(n.eliminated) return;
+  if(n.levyCooldown>0) n.levyCooldown--;
+  const myF=G.forts.filter(f=>f.owner===nKey);
+  if(!myF.length){ tryAIRestoration(nKey); return; }
+
+  payUpkeepAndIncome(nKey);
+  const prj=n.projects, pName=N_PROJECTS[nKey];
+  Object.keys(n.lockTurns).forEach(k=>{if(n.lockTurns[k]>0)n.lockTurns[k]--;});
+
+  if(G.turn>=5 && Math.random()<0.35){
+    if(!prj.p1 && n.gold>=2100){n.gold-=1800;prj.p1=true;n.cul=clamp(n.cul+25);spawnFx(N_CAP[nKey],"#e4bd4f");addLog(`【AI 국책】 ${N_NAME[nKey]} ${pName.p1} 완공!`,"w");}
+    else if(!prj.p2 && n.gold>=2300){n.gold-=2000;prj.p2=true;spawnFx(N_CAP[nKey],"#64d2b4");addLog(`【AI 국책】 ${N_NAME[nKey]} ${pName.p2} 완공!`,"w");}
+    else if(!prj.p3 && n.gold>=2800){n.gold-=2500;prj.p3=true;n.loy=clamp(n.loy+15);spawnFx(N_CAP[nKey],"#e4bd4f");addLog(`【AI 국책】 ${N_NAME[nKey]} ${pName.p3} 완공!`,"w");}
+  }
+
+  const availGen=(N_GENERALS[nKey]||[]).find(g=>!n.generals.includes(g.id));
+  if(availGen && n.gold>=availGen.cost+500 && Math.random()<0.2){n.gold-=availGen.cost;n.generals.push(availGen.id);}
+
+  if(IS_TRIBE[nKey] && G.turn>15 && Math.random()<0.18){
+    const majorPowers=N_ORDER.filter(k=>!IS_TRIBE[k] && !isElim(k) && incomeOf(k).count>0).sort((a,b)=>incomeOf(b).count-incomeOf(a).count);
+    const leader=majorPowers[0];
+    if(leader && n.suzerain!==leader && !isAtWar(nKey,leader) && n.gold>=400 && n.army>=3000){
+      [...n.allyWith].filter(a=>!isTribeBondLocked(nKey,a)).forEach(oldA=>setAlliance(nKey,oldA,false));
+      n.gold-=400; n.army-=3000; G.nations[leader].gold+=400; G.nations[leader].army+=3000;
+      setAlliance(nKey,leader,true); modTrust(nKey,leader,15);
+      addLog(`【부족 조공】 ${N_NAME[nKey]}이(가) 패권국 ${N_NAME[leader]}을(를) 새 종주국으로 섬겼습니다!`,"m");
+    }
+  }
+
+  N_ORDER.filter(k=>k!==nKey && k!==G.player && !isElim(k) && canNegotiatePeace(nKey,k)).forEach(enKey=>{
+    if(Math.random()<0.15){
+      const sc=calcWarScore(nKey,enKey);
+      if(sc>=25){const pay=Math.min(450,G.nations[enKey].gold);G.nations[enKey].gold-=pay;n.gold+=pay;concludePeace(nKey,enKey);addLog(`【AI 평화협정】 ${N_NAME[nKey]}-${N_NAME[enKey]} 종전.`,"m");}
+      else if(Math.abs(sc)<15){concludePeace(nKey,enKey);addLog(`【AI 평화협정】 ${N_NAME[nKey]}-${N_NAME[enKey]} 백지 휴전.`,"m");}
+    }
+  });
+
+  const nonAllyTargets=[], allyNeighbors=new Set();
+  myF.forEach(m=>ROUTES.forEach(([a,b,ter])=>{
+    const oid=a===m.id?b:b===m.id?a:null; if(!oid)return;
+    const t=fortById(oid); if(!t||t.owner===nKey)return;
+    if(isAlly(nKey,t.owner)) allyNeighbors.add(t.owner);
+    else nonAllyTargets.push({t,ter});
+  }));
+
+  if((nKey!=="tang"||tangCanWar()) && !IS_TRIBE[nKey] && n.allyWith.length && G.turn>=4){
+    for(const ally of [...n.allyWith]){
+      if(isTribeBondLocked(nKey,ally)) continue;
+      const allyForts=incomeOf(ally).count, tr=getTrust(nKey,ally);
+      const myPower=totalMilitary(nKey), allyPower=totalMilitary(ally);
+      const hegemonyThreat=allyForts>=14, boxedIn=nonAllyTargets.length===0&&allyNeighbors.has(ally), opportunistic=allyNeighbors.has(ally)&&myPower>allyPower*1.35;
+      let betrayProb=0;
+      if(tr<40) betrayProb=0.45;
+      else if(boxedIn) betrayProb=0.35;
+      else if(hegemonyThreat) betrayProb=0.18;
+      else if(opportunistic) betrayProb=0.12;
+      if(tr>=80) betrayProb*=0.4;
+      if(betrayProb>0 && Math.random()<betrayProb){
+        setAlliance(nKey,ally,false); modTrust(nKey,ally,-25); n.lockTurns[ally]=4;
+        addLog(`【AI 동맹 파기】 ${N_NAME[nKey]}이(가) ${N_NAME[ally]}과의 동맹을 파기!`,"w");
+        if(ally===G.player) showAlertModal("동맹 파기 경보!",`${N_NAME[nKey]}이(가) 동맹을 일방 파기했습니다.`);
+        break;
+      }
+    }
+  }
+
+  // AI 공격 / 부족국가 약탈·종주국 참전
+  const cand=[];
+  myF.forEach(m=>ROUTES.forEach(([a,b,ter])=>{
+    const oid=a===m.id?b:b===m.id?a:null; if(!oid)return;
+    const t=fortById(oid);
+    if(t&&t.owner!==nKey&&!isAlly(nKey,t.owner)){
+      if(nKey==="tang" && !tangCanAttack(t.owner)) return;
+      cand.push({t,ter});
+    }
+  }));
+  const atkFreq=0.50*AI_MULT[nKey]*0.65*(prj.p3?1.25:1.0)*(IS_TRIBE[nKey]?0.5:1.0);
+  if(cand.length&&(n.army+n.navy)>10000&&Math.random()<atkFreq){
+    const {t,ter}=cand[Math.floor(Math.random()*cand.length)],prev=t.owner;
+    if(IS_TRIBE[nKey] && !tribeCanConquer(nKey,prev)){
+      // 평시 부족 AI는 약탈만 수행
+      const loot=Math.min(140,Math.round(G.nations[prev].gold*0.08));
+      G.nations[prev].gold=Math.max(0,G.nations[prev].gold-loot); n.gold+=loot; t.def=Math.max(20,t.def-10);
+      if(prev===G.player) addLog(`【부족 약탈 피해】 ${N_NAME[nKey]}이(가) ${t.name}을(를) 약탈했습니다! (금 -${loot})`,"w");
+      return;
+    }
+    declareWar(nKey,prev);
+    let pen=TERRAIN_PENALTY[ter]||1;
+    if(prj.p2 && (ter==="sea_yellow"||ter==="strait_korea")) pen=1-(1-pen)*0.5;
+    if(G.season===1 && (ter==="sea_yellow"||ter==="strait_korea")) pen*=0.9;
+    if(G.season===3 && ter==="land") pen*=0.9;
+    const p3Mul=(prj.p3?1.12:1.0)*generalBonuses(nKey).atk;
+    if((n.army+n.navy+n.siege+n.landing)*AI_MULT[nKey]*pen*p3Mul>t.def*300*(AI_MULT[prev]||1.2)*generalBonuses(prev).def*(0.92+Math.random()*0.38)){
+      t.owner=nKey;t.def=55;t.bld={port:false,market:false,wall:false,barracks:false,farm:false};n.army=Math.round(n.army*0.87);
+      recordWarCapture(nKey,prev);
+      spawnFx(t.id,N_COL[nKey]);addLog(`${N_NAME[nKey]}이(가) ${t.name}(${N_NAME[prev]}) 함락!`,prev===G.player?"w":"");
+      if(prev==="silla")checkTangUnlock();
+      if(prev!==G.player && incomeOf(prev).count===0) tryAIRestoration(prev);
+    }
+  }
+}
+
+function triggerTurnEvents(){
+  const P=G.player, me=G.nations[P];
+  const warEnemies=N_ORDER.filter(k=>k!==P && !isElim(k) && canNegotiatePeace(P,k));
+  if(warEnemies.length && Math.random()<0.24){
+    const enKey=warEnemies[Math.floor(Math.random()*warEnemies.length)];
+    const sc=calcWarScore(enKey,P);
+    if(sc>=18){
+      showModalCustom(`【평화협상 제의】 ${N_NAME[enKey]}의 종전 요구`,`"${N_TONE[enKey]}, 배상금 500금을 바친다면 휴전해 주겠소."`,[
+        {label:"배상금 500금 지불하고 종전",run:()=>{if(me.gold<500)return;me.gold-=500;G.nations[enKey].gold+=500;concludePeace(P,enKey);addLog(`【평화협정】 ${N_NAME[enKey]}과 종전.`,"w");}},
+        {label:"협상 거부"}
+      ]);
+      return;
+    }else if(sc<=-15){
+      const offerCity=sc<=-32?findCedeableCity(enKey,P):null;
+      const offerGold=Math.min(550,G.nations[enKey].gold);
+      showModalCustom(`【평화협상 제의】 ${N_NAME[enKey]}의 화친 요청`,offerCity?`점령지 [${offerCity.name}]을(를) 내어줄 테니 종전합시다.`:`배상금 ${offerGold}금을 드릴 테니 휴전합시다.`,[
+        {label:offerCity?`${offerCity.name} 인수하고 종전`:`배상금 ${offerGold}금 받고 종전`,run:()=>{
+          if(offerCity){offerCity.owner=P;offerCity.def=55;spawnFx(offerCity.id,"#e4bd4f");if(enKey==="silla")checkTangUnlock();}
+          else{G.nations[enKey].gold-=offerGold;me.gold+=offerGold;}
+          concludePeace(P,enKey); addLog(`【평화협정】 ${N_NAME[enKey]}과 종전!`,"g");
+        }},
+        {label:"협상 거부"}
+      ]);
+      return;
+    }
+  }
+}
+
+function endTurn(){
+  if(G.over)return;
+  const P=G.player, me=G.nations[P];
+  Object.keys(me.lockTurns).forEach(k=>{if(me.lockTurns[k]>0)me.lockTurns[k]--;});
+  G.trades=G.trades.filter(k=>!isAtWar(P,k) && !isElim(k) && getBorderCityCount(P,k)>0);
+  payUpkeepAndIncome(P);
+  processLoans();
+
+  const springMul=G.season===0?1.3:1.0;
+  G.forts.filter(f=>f.owner===P).forEach(f=>{f.pop+=Math.round(f.pop*(f.bld.farm?0.024:0.008)*springMul);});
+
+  const borderEnemies=G.forts.filter(f=>f.owner!==P&&!isAlly(P,f.owner)&&G.forts.some(m=>m.owner===P&&findRoute(m.id,f.id))&&(!IS_TRIBE[P]||tribeCanConquer(P,f.owner)));
+  const cultChance=(me.projects.p1?0.12:0)+Math.min(0.08,me.cul*0.0007);
+  if(borderEnemies.length && Math.random()<cultChance){
+    const t=borderEnemies[Math.floor(Math.random()*borderEnemies.length)], prev=t.owner;
+    t.owner=P; t.def=55; spawnFx(t.id,"#e4bd4f");
+    addLog(`【문화 귀순】 ${N_NAME[prev]}의 ${t.name}이(가) ${N_NAME[P]}에 항복!`,"g");
+    if(prev==="silla")checkTangUnlock();
+    if(incomeOf(prev).count===0) tryAIRestoration(prev);
+  }
+
+  N_ORDER.filter(k=>k!==P).forEach(runAI);
+  if(me.pub>82||me.nob>82){me.loy=clamp(me.loy-12);me.army=Math.round(me.army*0.9);addLog("반발 폭증으로 충성심 -12!","w");}
+
+  G.turn++; G.season=(G.season+1)%4; if(G.season===0)G.year++;
+  G.ap=G.maxAp; G.apBoughtThisTurn=0;
+  const triggered=checkEnd();
+  if(!G.over && !triggered) triggerTurnEvents();
+  render();
+}
+
+function showEndModal(title,body){showModalCustom(title,body,[{label:"국가 선택으로 돌아가기",run:openNationSelect}]);}
+
+function checkEnd(){
+  const P=G.player, me=G.nations[P], cnt=incomeOf(P).count;
+  const hegemon=N_ORDER.find(k=>!isElim(k) && incomeOf(k).count>=34);
+  if(hegemon){
+    G.over=true;
+    if(hegemon===P){showEndModal(`승리 : ${N_NAME[P]} 동아시아 패권`,"34개 이상의 거점을 장악해 동아시아의 패자가 되었습니다.");return true;}
+    if(IS_TRIBE[P] && me.suzerain===hegemon){showEndModal(`부족국가 승리! : ${N_NAME[hegemon]}의 조공국`,`최종 패권국 ${N_NAME[hegemon]}의 조공국으로 남아 승리했습니다!`);return true;}
+    showEndModal(`패배 : ${N_NAME[hegemon]}의 천하 통일`,`${N_NAME[hegemon]}이(가) 동아시아 패권을 장악했습니다.`);return true;
+  }
+  if(G.turn>G.maxTurns){
+    G.over=true;
+    const alive=N_ORDER.filter(k=>!isElim(k)).sort((a,b)=>incomeOf(b).count-incomeOf(a).count);
+    const topNation=alive[0];
+    if(IS_TRIBE[P]){
+      if(me.suzerain===topNation||P===topNation) showEndModal(`부족국가 승리!`,`660년 최종 승자 ${N_NAME[topNation]}의 조공국으로 남아 승리했습니다!`);
+      else showEndModal(`패배 : 부족국가 목표 실패`,`최종 승자 ${N_NAME[topNation]}의 조공국이 되지 못했습니다.`);
+    }else if(cnt>0) showEndModal(`승리 : ${N_NAME[P]} 존속`,`660년까지 ${N_NAME[P]}의 명맥을 지켜냈습니다.`);
+    return true;
+  }
+  if(cnt===0){triggerRestoration();return true;}
+  if(me.loy<=0){markEliminated(P);G.over=true;showEndModal(`패배 : ${N_NAME[P]}의 내분`,"충성심이 바닥나 조정이 붕괴했습니다.");return true;}
+  return false;
+}
+
+function renderMap(){
+  const cv=document.getElementById("mapCanvas"),ctx=cv.getContext("2d");
+  ctx.save();ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.translate(cam.x,cam.y);ctx.scale(cam.z,cam.z);
+
+  if(bgLoaded&&bgImg.naturalWidth){
+    ctx.drawImage(bgImg,0,0,cv.width,cv.height);
+  }else{
+    ctx.fillStyle="#0a1622";ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle="#cbd5e1";ctx.font="bold 20px sans-serif";
+    ctx.fillText("상단 [위성 지도 불러오기] 버튼을 눌러 생성한 위성 지도를 선택하세요.",260,350);
+  }
+
+  ROUTES.forEach(([a,b,ter])=>{
+    const fa=fortById(a),fb=fortById(b);if(!fa||!fb)return;
+    const pa=fortPos(fa),pb=fortPos(fb);
+    const mx=(pa.x+pb.x)/2,my=(pa.y+pb.y)/2,dx=pb.x-pa.x,dy=pb.y-pa.y,bend=ter==="land"?0.12:0.22;
+    const cx=mx-dy*bend,cy=my+dx*bend,hi=G.selected===a||G.selected===b;
+    ctx.save();if(ter!=="land")ctx.setLineDash([7,5]);
+    ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.quadraticCurveTo(cx,cy,pb.x,pb.y);
+    ctx.strokeStyle=hi?"#e4bd4f":(ter==="land"?"rgba(255,246,225,0.34)":"rgba(120,225,255,0.52)");
+    ctx.lineWidth=hi?2.6:1.2;ctx.stroke();ctx.restore();
+  });
+
+  G.fx=G.fx.filter(fx=>{fx.t+=0.04;ctx.beginPath();ctx.arc(fx.x,fx.y,8+fx.t*34,0,Math.PI*2);ctx.strokeStyle=fx.color;ctx.globalAlpha=Math.max(0,1-fx.t);ctx.lineWidth=2.6;ctx.stroke();ctx.globalAlpha=1;return fx.t<1;});
+
+  G.forts.forEach(f=>{
+    const p=fortPos(f);
+    if(f.id===G.selected){ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.strokeStyle="#e4bd4f";ctx.lineWidth=2.6;ctx.stroke();}
+    ctx.beginPath();ctx.arc(p.x,p.y,5.4,0,Math.PI*2);ctx.fillStyle=N_COL[f.owner];ctx.fill();
+    ctx.strokeStyle=isAlly(G.player,f.owner)?"#8be6bc":isAtWar(G.player,f.owner)?"#ff6b6b":"#fff5de";ctx.lineWidth=1.4;ctx.stroke();
+    ctx.font="bold 10px sans-serif";ctx.fillStyle="#fff6e2";ctx.fillText(f.name,p.x+7,p.y+3);
+  });
+  ctx.restore();
+}
+
+function renderIntelBanner(){
+  const box=document.getElementById("intelBanner");
+  if(!G.inspectNation){box.classList.remove("open");box.innerHTML="";return;}
+  const P=G.player, k=G.inspectNation, n=G.nations[k], inc=incomeOf(k), up=upkeepOf(k), loanNet=loanNetPerTurn(k), net=inc.gold-up+loanNet;
+  const allies=n.allyWith.map(a=>N_NAME[a]).join(", ")||"없음";
+  const pName=N_PROJECTS[k], built=[];
+  if(n.projects.p1)built.push(pName.p1);if(n.projects.p2)built.push(pName.p2);if(n.projects.p3)built.push(pName.p3);
+  const gens=n.generals.map(id=>(N_GENERALS[k]||[]).find(x=>x.id===id)?.name).filter(Boolean).join(", ")||"없음";
+  const war=k!==P && isAtWar(P,k), wLeft=warTurnsLeft(P,k);
+
+  let actionBar="";
+  if(k!==P && !n.eliminated){
+    const isMyVassal=(!IS_TRIBE[P] && IS_TRIBE[k] && n.suzerain===P);
+    actionBar=`<div class="intel-actions">
+      <button class="btn-mini" ${war||G.ap<=0?"disabled":""} onclick="requestLoanFrom('${k}',500)">금 500 대출 요청 (AP 1)</button>
+      <button class="btn-mini" ${war||G.ap<=0?"disabled":""} onclick="requestLoanFrom('${k}',1000)">금 1,000 대출 요청 (AP 1)</button>
+      ${isMyVassal?`<button class="btn-mini" style="border-color:#64d2b4;color:#8be6bc;" ${n.levyCooldown>0||G.ap<=0?"disabled":""} onclick="levyVassal('${k}')">${n.levyCooldown>0?`물자동원 대기(${n.levyCooldown}턴)`:"조공국 물자동원 (AP 1)"}</button>`:""}
+      ${war?`<button class="btn-mini" ${wLeft>0?"disabled":""} style="border-color:#ff8080;color:#ffb4b4;" onclick="openPeaceModal('${k}')">${wLeft>0?`평화협상 불가 (${wLeft}턴)`:`평화협상 개시 (유불리 ${calcWarScore(P,k)>=0?"+":""}${calcWarScore(P,k)})`}</button>`:""}
+    </div>`;
+  }
+
+  box.classList.add("open");
+  box.innerHTML=`
+    <div class="intel-head">
+      <div class="title" style="color:${N_COL[k]}">${n.eliminated?"✕ [멸망] ":""}${N_NAME[k]}${IS_TRIBE[k]?` (부족 · 종주국: ${n.suzerain?N_NAME[n.suzerain]:"없음"})`:""} — ${N_LEADER[k]} (${inc.count}성)</div>
+      <button onclick="G.inspectNation=null;render();">닫기 ✕</button>
+    </div>
+    <div class="intel-grid">
+      <div class="istat"><div class="k">총인구</div><div class="v">${totalPop(k).toLocaleString()}</div></div>
+      <div class="istat"><div class="k">총군사력</div><div class="v">${totalMilitary(k).toLocaleString()}</div></div>
+      <div class="istat"><div class="k">보유 금</div><div class="v" style="color:var(--gold)">${n.gold.toLocaleString()}</div></div>
+      <div class="istat"><div class="k">턴당 순수익</div><div class="v" style="color:${net>=0?"#7ad4a6":"#f28686"}">${net>=0?"+":""}${net}</div></div>
+      <div class="istat"><div class="k">아국과의 신뢰도</div><div class="v">${k===P?"자국":getTrust(P,k)}</div></div>
+      <div class="istat"><div class="k">동맹/종주 관계</div><div class="v">${allies}</div></div>
+      <div class="istat"><div class="k">등용 명장</div><div class="v" style="color:#9ec8eb;">${gens}</div></div>
+      <div class="istat"><div class="k">완공 국책사업</div><div class="v" style="color:#ffe69b;">${built.join(", ")||"없음"}</div></div>
+    </div>
+    ${actionBar}`;
+}
+
+function renderTabExtra(){
+  const box=document.getElementById("tabExtra"), P=G.player;
+  if(G.tab==="ally"){
+    const others=N_ORDER.filter(k=>k!==P && !isElim(k));
+    if(!others.includes(G.letterTarget)) G.letterTarget=others[0];
+    const victims=others.filter(k=>k!==G.letterTarget);
+    if(!victims.includes(G.letterVictim)) G.letterVictim=victims[0];
+    box.innerHTML=`
+      <div class="subbox">
+        <div style="color:var(--gold);font-weight:700;">지도자 서신 교환 & 중상모략 (AP 1)</div>
+        <div class="sub-row">
+          <label>수신
+            <select onchange="G.letterTarget=this.value;render();">
+              ${others.map(k=>`<option value="${k}" ${G.letterTarget===k?"selected":""}>${N_NAME[k]} (신뢰 ${getTrust(P,k)})</option>`).join("")}
+            </select>
+          </label>
+          <label>이간질 대상
+            <select onchange="G.letterVictim=this.value;render();">
+              ${victims.map(k=>`<option value="${k}" ${G.letterVictim===k?"selected":""}>${N_NAME[k]} (둘 신뢰 ${getTrust(G.letterTarget,k)})</option>`).join("")}
+            </select>
+          </label>
+        </div>
+        <div class="sub-row">
+          <button class="btn-mini" onclick="sendLeaderLetter('friendly')">친서+예물 (120금)</button>
+          <button class="btn-mini" style="border-color:#d14949;color:#ffb4b4;" onclick="sendLeaderLetter('slander')">중상모략 (260금)</button>
+        </div>
+        <div class="sub-row">
+          <input type="text" id="freeLetterInput" style="flex:1;" placeholder="자유 서신 입력..." />
+          <button class="btn-mini" onclick="sendLeaderLetter('free')">발송</button>
+        </div>
+        <div class="reply-box">${G.lastLetterReply}</div>
+      </div>`;
+    return;
+  }
+  if(G.tab==="trade"){
+    const lent=G.loans.filter(l=>l.lender===P).map(l=>`${N_NAME[l.borrower]}(+${l.perTurn}/턴, ${l.remainingTurns}턴)`);
+    const borrowed=G.loans.filter(l=>l.borrower===P).map(l=>`${N_NAME[l.lender]}(-${l.perTurn}/턴, ${l.remainingTurns}턴)`);
+    box.innerHTML=`
+      <div class="subbox">
+        <div><b>교역 수익:</b> <span style="color:#7ad4a6;">+${totalTradeGold()}금/턴</span></div>
+        <div><b>대출(빌려줌):</b> <span style="color:#ffe69b;">${lent.join(", ")||"없음"}</span></div>
+        <div><b>차관(빌림):</b> <span style="color:#f28686;">${borrowed.join(", ")||"없음"}</span></div>
+      </div>`;
+    return;
+  }
+  box.innerHTML="";
+}
+
+function render(){
+  const P=G.player, me=G.nations[P], inc=incomeOf(P), up=upkeepOf(P), lNet=loanNetPerTurn(P);
+  document.getElementById("gameTitle").textContent=`${N_NAME[P]} ${N_LEADER[P]} : 동아시아 대전략 (v21)`;
+  document.getElementById("rGold").textContent=me.gold;
+  document.getElementById("rPop").textContent=totalPop(P).toLocaleString();
+  document.getElementById("rArmy").textContent=`${Math.round(me.army/1000)}k/${Math.round(me.siege/1000)}k`;
+  document.getElementById("rNavy").textContent=`${Math.round(me.navy/1000)}k/${Math.round(me.landing/1000)}k`;
+  document.getElementById("rUpkeep").textContent=`-${up}`;
+  document.getElementById("rDipCul").textContent=`${me.dip}/${me.cul}`;
+  document.getElementById("rMood").textContent=`${me.loy}/${me.nob}/${me.pub}`;
+  document.getElementById("rAp").textContent=`${G.ap}/${G.maxAp}`;
+  document.getElementById("datePill").textContent=`${G.year}년 ${SEASONS[G.season]} (${G.turn}/${G.maxTurns})`;
+  document.getElementById("seasonBuffPill").textContent=SEASON_INFO[G.season];
+  const sf=sillaFallenCount();
+  document.getElementById("tangPill").textContent=tangCanWar()?"전쟁제한 해제!":`신라함락 ${sf}/3`;
+  document.getElementById("incSummary").textContent=`${N_NAME[P]} ${inc.count}성 · 세입+${inc.gold} / 유지-${up} / 교역+${totalTradeGold()} / 금융${lNet>=0?"+":""}${lNet}`;
+
+  const wList=[], pName=N_PROJECTS[P];
+  if(me.projects.p1)wList.push(pName.p1);if(me.projects.p2)wList.push(pName.p2);if(me.projects.p3)wList.push(pName.p3);
+  document.getElementById("wonderBadge").textContent=wList.length?`국책: ${wList.join(" · ")}`:"";
+
+  document.getElementById("nationsBox").innerHTML=N_ORDER.map(k=>{
+    const n=G.nations[k], isMe=k===P, dead=n.eliminated, al=!isMe&&!dead&&isAlly(P,k), war=!isMe&&!dead&&isAtWar(P,k);
+    const tangTag=k==="tang"&&!dead?(tangCanWar()?'<span class="tag tag-unlock">전쟁제한 해제!</span>':'<span class="tag tag-lock">피격시 반격</span>'):"";
+    return `<div class="ncard ${G.inspectNation===k?"active":""} ${dead?"dead":""}" onclick="G.inspectNation=(G.inspectNation==='${k}'?null:'${k}');render();">
+      <div class="top"><span style="color:${N_COL[k]}">${dead?"✕ ":""}${N_NAME[k]}</span><span>${dead?"멸망":incomeOf(k).count+"성"}</span></div>
+      <div>${dead?"영토·국고 0":`금 ${n.gold} · 신뢰 ${isMe?"-":getTrust(P,k)}`}</div>
+      ${dead?'<span class="tag tag-dead">✕ 멸망</span>':""}
+      ${!dead&&isMe?'<span class="tag tag-me">플레이어</span>':""}
+      ${!dead&&IS_TRIBE[k]?'<span class="tag tag-tribe">부족</span>':""}
+      ${al?'<span class="tag tag-ally">동맹</span>':""}
+      ${war?'<span class="tag tag-war">전쟁중</span>':""}
+      ${tangTag}
+    </div>`;
+  }).join("");
+
+  renderIntelBanner();
+  renderTabExtra();
+
+  const sel=fortById(G.selected);
+  if(sel){
+    const bNames={farm:"농장",market:"시장",barracks:"병영",wall:"성벽",port:"항구"};
+    const btags=Object.entries(sel.bld).filter(([,v])=>v).map(([k])=>`<span class="btag">${bNames[k]}</span>`).join("");
+    const origBadge=sel.origOwner!==sel.owner?` <span style="color:#f5bd82;font-size:0.7rem;">(원래 ${N_NAME[sel.origOwner]} · 점령지)</span>`:` <span style="color:var(--muted);font-size:0.7rem;">(본토)</span>`;
+    const routes=ROUTES.filter(([a,b])=>a===sel.id||b===sel.id).map(([a,b,t])=>{const o=fortById(a===sel.id?b:a);return `${o.name}(${t==="land"?"육로":t==="river_liao"?"요하":t==="sea_yellow"?"서해":"대한해협"})`;}).join(", ");
+    document.getElementById("selBox").innerHTML=`<div><b>${sel.name}</b> (${N_NAME[sel.owner]})${origBadge} · 인구 <b>${sel.pop.toLocaleString()}</b> · 수비 ${sel.def}/${sel.maxDef}</div><div class="btags">${btags||'<span style="color:var(--muted);font-size:0.7rem;">건설된 시설 없음</span>'}</div><div style="color:var(--muted);font-size:0.69rem;">곡선 루트: ${routes}</div>`;
+  }
+
+  const box=document.getElementById("actionsBox");box.innerHTML="";
+  actionsForTab().forEach(a=>{
+    const b=document.createElement("button");
+    b.className="act "+(a.danger?"danger":"")+(a.wonder?" wonder":"")+(a.finance?" finance":"");
+    b.disabled=G.over||(!a.noApCost&&G.ap<=0)||a.dis();
+    b.innerHTML=`<strong>${a.title}</strong><span>${a.desc}</span><em>${a.cost}</em>`;
+    b.onclick=()=>{if(!a.noApCost)G.ap--;a.run();checkEnd();render();};box.appendChild(b);
+  });
+
+  document.getElementById("logBox").innerHTML=G.logs.map(l=>`<div><span class="t">[${l.d}]</span><span class="${l.cls}">${l.text}</span></div>`).join("");
+  renderMap();
+}
+
+function openNationSelect(){
+  const mkBtn=k=>`
+    <button class="pick-btn" onclick="startAs('${k}')">
+      <span class="pn" style="color:${N_COL[k]}">${N_NAME[k]} (${N_LEADER[k]})</span>
+      <span class="pd">${N_DESC[k]}</span>
+    </button>`;
+  document.getElementById("majorGrid").innerHTML=N_ORDER.filter(k=>!IS_TRIBE[k]).map(mkBtn).join("");
+  document.getElementById("tribeGrid").innerHTML=N_ORDER.filter(k=>IS_TRIBE[k]).map(mkBtn).join("");
+  document.getElementById("selectModal").classList.add("open");
+}
+
+function startAs(nation){
+  document.getElementById("selectModal").classList.remove("open");
+  G=createState(nation);
+  addLog(`641년 봄, ${N_NAME[nation]}(${N_LEADER[nation]})로 v21 패권전쟁을 시작합니다.`,"g");
+  render();
+}
+
+function syncCal(){
+  cal.ox=+document.getElementById("calX").value;
+  cal.oy=+document.getElementById("calY").value;
+  cal.scale=+document.getElementById("calS").value/100;
+  document.getElementById("calXV").textContent=cal.ox;
+  document.getElementById("calYV").textContent=cal.oy;
+  document.getElementById("calSV").textContent=Math.round(cal.scale*100)+"%";
+  renderMap();
+}
+["calX","calY","calS"].forEach(id=>document.getElementById(id).addEventListener("input",syncCal));
+document.getElementById("calReset").onclick=()=>{document.getElementById("calX").value=0;document.getElementById("calY").value=0;document.getElementById("calS").value=100;syncCal();};
+
+document.getElementById("mapFile").addEventListener("change",async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  await saveMapBlob(f);
+  bgImg=new Image();
+  bgImg.onload=()=>{bgLoaded=true;document.getElementById("mapStatus").textContent="위성 지도 적용됨 (저장됨)";renderMap();};
+  bgImg.src=URL.createObjectURL(f);
+});
+
+const cv=document.getElementById("mapCanvas");
+cv.addEventListener("pointerdown",e=>{cam.drag=true;cam.moved=false;cam.lx=e.clientX;cam.ly=e.clientY;});
+window.addEventListener("pointermove",e=>{if(!cam.drag)return;const dx=e.clientX-cam.lx,dy=e.clientY-cam.ly;if(Math.hypot(dx,dy)>4)cam.moved=true;cam.x+=dx;cam.y+=dy;cam.lx=e.clientX;cam.ly=e.clientY;renderMap();});
+window.addEventListener("pointerup",e=>{
+  if(cam.drag&&!cam.moved){
+    const r=cv.getBoundingClientRect();
+    const mx=((e.clientX-r.left)*(cv.width/r.width)-cam.x)/cam.z;
+    const my=((e.clientY-r.top)*(cv.height/r.height)-cam.y)/cam.z;
+    let best=null, bestDist=22/cam.z;
+    G.forts.forEach(f=>{
+      const p=fortPos(f), d=Math.hypot(p.x-mx,p.y-my);
+      if(d<bestDist){bestDist=d;best=f;}
+    });
+    if(best){G.selected=best.id;render();}
+  }
+  cam.drag=false;
+});
+document.getElementById("zoomIn").onclick=()=>{cam.z=Math.min(2.4,cam.z+0.2);renderMap();};
+document.getElementById("zoomOut").onclick=()=>{cam.z=Math.max(0.8,cam.z-0.2);renderMap();};
+document.getElementById("zoomReset").onclick=()=>{cam={x:0,y:0,z:1,drag:false,moved:false,lx:0,ly:0};renderMap();};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");G.tab=b.dataset.t;render();});
+document.getElementById("endTurnBtn").onclick=endTurn;
+document.getElementById("resetBtn").onclick=openNationSelect;
+setInterval(()=>{if(G.fx.length)renderMap();},45);
+loadSavedMap();
+openNationSelect();
+render();
+</script>
+</body>
+</html>
